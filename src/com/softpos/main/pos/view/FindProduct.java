@@ -18,7 +18,36 @@ public class FindProduct extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
 
+        // ช่องค้นหา default เป็นภาษาไทย ไม่ว่าระบบจะเป็นภาษาอะไร
+        txtSearch.addFocusListener(new java.awt.event.FocusAdapter() {
+            @Override
+            public void focusGained(java.awt.event.FocusEvent e) {
+                javax.swing.SwingUtilities.invokeLater(() -> selectThaiInput());
+            }
+        });
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            @Override
+            public void windowOpened(java.awt.event.WindowEvent e) {
+                javax.swing.SwingUtilities.invokeLater(() -> {
+                    txtSearch.requestFocusInWindow();
+                    selectThaiInput();
+                });
+            }
+        });
+
         loadProductAll();
+    }
+
+    private void selectThaiInput() {
+        com.softpos.util.KeyboardLayoutUtil.selectThai();
+        try {
+            java.awt.im.InputContext ic = txtSearch.getInputContext();
+            if (ic != null) {
+                ic.selectInputMethod(new java.util.Locale("th", "TH"));
+            }
+        } catch (Exception ignore) {
+            // เครื่องที่ไม่มี keyboard ไทย จะใช้ภาษาเดิมต่อไป
+        }
     }
 
     public String getPCode() {
