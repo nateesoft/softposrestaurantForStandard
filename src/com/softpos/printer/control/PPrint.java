@@ -2941,11 +2941,13 @@ public class PPrint {
         Date dateP = new Date();
         if (!POSHW.getPRNPort().equals("NONE")) {
             List<Object[]> list1 = docAnalyse(Datefmt.format(dateP) + "", Datefmt.format(dateP) + "");
+            List<Object[]> list1NoCashE = docAnalyseNoCash(Datefmt.format(dateP) + "", Datefmt.format(dateP) + "", "E");
+            List<Object[]> list1NoCashT = docAnalyseNoCash(Datefmt.format(dateP) + "", Datefmt.format(dateP) + "", "T");
+            List<Object[]> list1NoCashD = docAnalyseNoCash(Datefmt.format(dateP) + "", Datefmt.format(dateP) + "", "D");
+            List<Object[]> list1NoCashP = docAnalyseNoCash(Datefmt.format(dateP) + "", Datefmt.format(dateP) + "", "P");
+            List<Object[]> list1NoCashW = docAnalyseNoCash(Datefmt.format(dateP) + "", Datefmt.format(dateP) + "", "W");
             double totalE = 0.00, totalT = 0.00, totalD = 0.00, totalP = 0.00, totalW = 0.00, nettotalE = 0.00, nettotalT = 0.00, nettotalD = 0.00, nettotalP = 0.00, nettotalW = 0.00;
             double countCCE = 0.00, countCCT = 0.00, countCCD = 0.00, countCCP = 0.00, countCCW = 0.00, countBillE = 0.00, countBillT = 0.00, countBillD = 0.00, countBillP = 0.00, countBillW = 0.00;
-
-            double totalENoCash = 0.00, totalTNoCash = 0.00, totalDNoCash = 0.00, totalPNoCash = 0.00, totalWNoCash = 0.00, nettotalENoCash = 0.00, nettotalTNoCash = 0.00, nettotalDNoCash = 0.00, nettotalPNoCash = 0.00, nettotalWNoCash = 0.00;
-            double countCCENoCash = 0.00, countCCTNoCash = 0.00, countCCDNoCash = 0.00, countCCPNoCash = 0.00, countCCWNoCash = 0.00, countBillENoCash = 0.00, countBillTNoCash = 0.00, countBillDNoCash = 0.00, countBillPNoCash = 0.00, countBillWNoCash = 0.00;
 
             double AVG_DockE = 0.00;
             double AVG_DockT = 0.00;
@@ -2958,19 +2960,6 @@ public class PPrint {
             double AVG_CCD = 0.00;
             double AVG_CCP = 0.00;
             double AVG_CCW = 0.00;
-
-            double AVG_DockENocash = 0.00;
-            double AVG_DockTNocash = 0.00;
-            double AVG_DockDNocash = 0.00;
-            double AVG_DockPNocash = 0.00;
-            double AVG_DockWNocash = 0.00;
-
-            double AVG_CCENocash = 0.00;
-            double AVG_CCTNocash = 0.00;
-            double AVG_CCDNocash = 0.00;
-            double AVG_CCPNocash = 0.00;
-            double AVG_CCWNocash = 0.00;
-
             if (list1 != null && list1.size() > 0) {
                 countCCE = Double.parseDouble(list1.get(0)[2].toString());
                 totalE = Double.parseDouble(list1.get(0)[4].toString());
@@ -2991,27 +2980,6 @@ public class PPrint {
                 countCCW = Double.parseDouble(list1.get(4)[2].toString());
                 nettotalW = Double.parseDouble(list1.get(4)[4].toString());
                 totalW = Double.parseDouble(list1.get(4)[5].toString());
-
-                countCCENoCash = Double.parseDouble(list1.get(6)[2].toString());
-                totalENoCash = Double.parseDouble(list1.get(6)[4].toString());
-                nettotalENoCash = Double.parseDouble(list1.get(6)[5].toString());
-
-                countCCTNoCash = Double.parseDouble(list1.get(7)[2].toString());
-                nettotalTNoCash = Double.parseDouble(list1.get(7)[4].toString());
-                totalTNoCash = Double.parseDouble(list1.get(1)[7].toString());
-
-                countCCDNoCash = Double.parseDouble(list1.get(8)[2].toString());
-                nettotalDNoCash = Double.parseDouble(list1.get(8)[4].toString());
-                totalD = Double.parseDouble(list1.get(8)[5].toString());
-
-                countCCPNoCash = Double.parseDouble(list1.get(9)[2].toString());
-                nettotalPNoCash = Double.parseDouble(list1.get(9)[4].toString());
-                totalPNoCash = Double.parseDouble(list1.get(9)[5].toString());
-
-                countCCWNoCash = Double.parseDouble(list1.get(10)[2].toString());
-                nettotalWNoCash = Double.parseDouble(list1.get(10)[4].toString());
-                totalWNoCash = Double.parseDouble(list1.get(10)[5].toString());
-
                 try {
                     countBillE = Double.parseDouble(list1.get(0)[0].toString());
                 } catch (Exception e) {
@@ -3038,34 +3006,6 @@ public class PPrint {
                 } catch (Exception e) {
                     countBillW = 0;
                 }
-
-                try {
-                    countBillENoCash = Double.parseDouble(list1.get(5)[0].toString());
-                } catch (Exception e) {
-                    countBillENoCash = 0;
-                }
-                try {
-                    countBillTNoCash = Double.parseDouble(list1.get(6)[0].toString());
-                } catch (Exception e) {
-                    countBillTNoCash = 0;
-                }
-                try {
-                    countBillDNoCash = Double.parseDouble(list1.get(7)[0].toString());
-
-                } catch (Exception e) {
-                    countBillDNoCash = 0;
-                }
-                try {
-                    countBillPNoCash = Double.parseDouble(list1.get(8)[0].toString());
-                } catch (Exception e) {
-                    countBillPNoCash = 0;
-                }
-                try {
-                    countBillWNoCash = Double.parseDouble(list1.get(9)[0].toString());
-                } catch (Exception e) {
-                    countBillWNoCash = 0;
-                }
-
                 AVG_DockE = nettotalE / countBillE;
                 AVG_DockT = nettotalT / countBillT;
                 AVG_DockD = nettotalD / countBillD;
@@ -3077,18 +3017,6 @@ public class PPrint {
                 AVG_CCD = nettotalD / countCCD;
                 AVG_CCP = nettotalP / countCCP;
                 AVG_CCW = nettotalW / countCCW;
-                
-                AVG_DockENocash = nettotalENoCash / countBillENoCash;
-                AVG_DockTNocash = nettotalTNoCash / countBillTNoCash;
-                AVG_DockDNocash = nettotalDNoCash / countBillDNoCash;
-                AVG_DockPNocash = nettotalPNoCash / countBillPNoCash;
-                AVG_DockWNocash = nettotalWNoCash / countBillWNoCash;
-
-                AVG_CCENocash = nettotalENoCash / countCCENoCash;
-                AVG_CCTNocash = nettotalTNoCash / countCCTNoCash;
-                AVG_CCDNocash = nettotalDNoCash / countCCDNoCash;
-                AVG_CCPNocash = nettotalPNoCash / countCCPNoCash;
-                AVG_CCWNocash = nettotalWNoCash / countCCWNoCash;
 
                 if (nettotalE == 0.00 && countBillE == 0.00) {
                     AVG_DockE = 0.00;
@@ -3121,38 +3049,8 @@ public class PPrint {
                 if (nettotalW == 0.00 & countCCW == 0) {
                     AVG_CCW = 0.00;
                 }
-                if (nettotalENoCash == 0.00 && countBillENoCash == 0.00) {
-                    AVG_DockENocash = 0.00;
-                }
-                if (nettotalTNoCash == 0.00 && countBillTNoCash == 0.00) {
-                    AVG_DockTNocash = 0.00;
-                }
-                if (nettotalDNoCash == 0.00 && countBillDNoCash == 0.00) {
-                    AVG_DockDNocash = 0.00;
-                }
-                if (nettotalPNoCash == 0.00 && countBillPNoCash == 0.00) {
-                    AVG_DockPNocash = 0.00;
-                }
-                if (nettotalWNoCash == 0.00 && countBillWNoCash == 0.00) {
-                    AVG_DockWNocash = 0.00;
-                }
-
-                if (nettotalENoCash == 0.00 && countCCENoCash == 0) {
-                    AVG_CCENocash = 0.00;
-                }
-                if (nettotalTNoCash == 0.00 & countCCTNoCash == 0) {
-                    AVG_CCTNocash = 0.00;
-                }
-                if (nettotalDNoCash == 0.00 & countCCDNoCash == 0) {
-                    AVG_CCDNocash = 0.00;
-                }
-                if (nettotalPNoCash == 0.00 & countCCPNoCash == 0) {
-                    AVG_CCPNocash = 0.00;
-                }
-                if (nettotalWNoCash == 0.00 & countCCWNoCash == 0) {
-                    AVG_CCWNocash = 0.00;
-                }
             }
+
             double totalDiscount;
             totalDiscount = frec.Vip_Disc + frec.Fast_Disc + frec.Emp_Disc
                     + frec.Train_Disc + frec.Sub_Disc + frec.Gen_Refund + frec.Promotion
@@ -3322,79 +3220,207 @@ public class PPrint {
             t += ("colspan=2 align=left><font face=Angsana New size=1>" + "Total Docket" + "</td><td align=right><font face=Angsana New size=1>" + pUtility.DataFull(IntFmt.format(frec.CntBill), 6) + TAB + "_");
             t += ("colspan=3 align=left><font face=Angsana New size=1>" + "Start Docket" + Space + frec.StBill + Space + "To.." + Space + frec.SpBill + "_");
             t += ("colspan=3 align=center><font face=Angsana New size=1>" + "=================================" + "_");
-            t += ("colspan=3 align=center><font face=Angsana New size=1>" + "Analysts ทุกการชำระเงิน" + "_");
+            t += ("colspan=3 align=center><font face=Angsana New size=1>" + "Analysts รวมทุกการชำระเงิน" + "_");
             t += ("colspan=3 align=center><font face=Angsana New size=1>_");
-            t += ("colspan=3 align=center><font face=Angsana New size=1>" + " รวมเงินสด " + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "DineIn" + TAB + IntFmt.format(countBillE) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCE)) + TAB + "ท่าน" + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalE)) + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCE) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockE) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
-            t += ("colspan=4 align=center><font face=Angsana New size=1>_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Take Away" + TAB + IntFmt.format(countBillT) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCT)) + TAB + "ท่าน" + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalT)) + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCT) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockT) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
-            t += ("colspan=4 align=center><font face=Angsana New size=1>_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Delivery" + TAB + IntFmt.format(countBillD) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCD)) + TAB + "ท่าน" + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalD)) + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCD) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockD) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
-            t += ("colspan=4 align=center><font face=Angsana New size=1>_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Pinto" + TAB + IntFmt.format(countBillP) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCP)) + TAB + "ท่าน" + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalP)) + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCP) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockP) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
-            t += ("colspan=4 align=center><font face=Angsana New size=1>_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Whole Sale" + TAB + IntFmt.format(countBillW) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCW)) + TAB + "ท่าน" + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalW)) + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCW) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockW) + "_");
+            if (countBillE > 0) {
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "DineIn" + TAB + IntFmt.format(countBillE) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCE)) + TAB + "ท่าน" + "_";
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalE)) + "_";
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCE) + "_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockE) + "_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
+
+            }
+            if (countBillT > 0) {
+                t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Take Away" + TAB + IntFmt.format(countBillT) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCT)) + TAB + "ท่าน" + "_";
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalT)) + "_";
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCT) + "_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockT) + "_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
+            }
+            if (countBillD > 0) {
+                t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Delivery" + TAB + IntFmt.format(countBillD) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCD)) + TAB + "ท่าน" + "_";
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalD)) + "_";
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCD) + "_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockD) + "_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
+            }
+            if (countBillP > 0) {
+                t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Pinto" + TAB + IntFmt.format(countBillP) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCP)) + TAB + "ท่าน" + "_";
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalP)) + "_";
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCP) + "_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockP) + "_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
+            }
+            if (countBillW > 0) {
+                t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Whole Sale" + TAB + IntFmt.format(countBillW) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCW)) + TAB + "ท่าน" + "_";
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalW)) + "_";
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCW) + "_");
+                t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockW) + "_");
+            }
             t += ("colspan=3 align=center><font face=Angsana New size=1>" + "=================================" + "_");
-            t += ("colspan=3 align=center><font face=Angsana New size=1>_");
             t += ("colspan=3 align=center><font face=Angsana New size=1>" + "Analysts ยกเว้นเงินสด" + "_");
-            t += ("colspan=3 align=center><font face=Angsana New size=1>_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "DineIn" + TAB + IntFmt.format(countBillENoCash) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCENoCash)) + TAB + "ท่าน" + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalENoCash)) + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCENocash) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockENocash) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
             t += ("colspan=4 align=center><font face=Angsana New size=1>_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Take Away" + TAB + IntFmt.format(countBillTNoCash) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCTNoCash)) + TAB + "ท่าน" + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalTNoCash)) + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCTNocash) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockTNocash) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
-            t += ("colspan=4 align=center><font face=Angsana New size=1>_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Delivery" + TAB + IntFmt.format(countBillDNoCash) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCDNoCash)) + TAB + "ท่าน" + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalDNoCash)) + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCDNocash) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockDNocash) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
-            t += ("colspan=4 align=center><font face=Angsana New size=1>_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Pinto" + TAB + IntFmt.format(countBillPNoCash) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCPNoCash)) + TAB + "ท่าน" + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalPNoCash)) + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCPNocash) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockPNocash) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "-------------------------------------------------" + "_");
-            t += ("colspan=4 align=center><font face=Angsana New size=1>_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "Whole Sale" + TAB + IntFmt.format(countBillWNoCash) + TAB + "ใบเสร็จ " + TAB + "ลูกค้า" + TAB + IntFmt.format(countCCWNoCash)) + TAB + "ท่าน" + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "มูลค่า " + TAB + DecFmt.format(nettotalWNoCash)) + "_";
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อคน" + TAB + DecFmt.format(AVG_CCWNocash) + "_");
-            t += ("colspan=4 align=left><font face=Angsana New size=1>" + "เฉลี่ยต่อใบเสร็จ" + TAB + DecFmt.format(AVG_DockWNocash) + "_");
 
-        }
-        t = changeReportLanguage(t);
-        PrinterDriverControl pd = new PrinterDriverControl();
-        String[] strs = t.split("_");
+            if (list1NoCashE.size() > 0) {
+                for (int i = 0; i < list1NoCashE.size(); i++) {
+                    String etd = list1NoCashE.get(i)[0].toString();
+                    String b_cust = list1NoCashE.get(i)[1].toString();
+                    String countRefNo = list1NoCashE.get(i)[2].toString();
+                    String creditName = list1NoCashE.get(i)[3].toString();
+                    String b_netttoal = list1NoCashE.get(i)[4].toString();
+                    String AVGPerCust = list1NoCashE.get(i)[5].toString();
+                    String AVGPerBill = list1NoCashE.get(i)[6].toString();
+                    if (etd.equals("E")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ทานในร้าน" + "_");
+                    } else if (etd.equals("D")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ห่อกลับ" + "_");
+                    } else if (etd.equals("P")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ส่ง" + "_");
+                    } else if (etd.equals("P")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ปิ่นโต" + "_");
+                    } else if (etd.equals("W")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ค้าส่ง" + "_");
+                    }
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + creditName + " " + TAB + countRefNo + Space + " ใบเสร็จ " + " ลูกค้า " + b_cust + " ท่าน " + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " มูลค่า " + TAB + DecFmt.format(Double.parseDouble(b_netttoal)) + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " เฉลี่ยต่อคน " + TAB + DecFmt.format(Double.parseDouble(AVGPerCust)) + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " เฉลี่ยต่อใบเสร็จ " + TAB + DecFmt.format(Double.parseDouble(AVGPerBill)) + "_");
+                    t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+                    //b_etd, b_cust, countb_refnoE, creditName, b_nettotal
+                }
+                t += ("colspan=4 align=center><font face=Angsana New size=1>_");
 
-        for (String data1 : strs) {
-            pd.addTextIFont(data1);
+            }
+            if (list1NoCashT.size() > 0) {
+                for (int i = 0; i < list1NoCashT.size(); i++) {
+                    String etd = list1NoCashT.get(i)[0].toString();
+                    String b_cust = list1NoCashT.get(i)[1].toString();
+                    String countRefNo = list1NoCashT.get(i)[2].toString();
+                    String creditName = list1NoCashT.get(i)[3].toString();
+                    String b_netttoal = list1NoCashT.get(i)[4].toString();
+                    String AVGPerCust = list1NoCashT.get(i)[5].toString();
+                    String AVGPerBill = list1NoCashT.get(i)[6].toString();
+                    if (etd.equals("E")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ทานในร้าน" + "_");
+                    } else if (etd.equals("D")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ห่อกลับ" + "_");
+                    } else if (etd.equals("P")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ส่ง" + "_");
+                    } else if (etd.equals("P")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ปิ่นโต" + "_");
+                    } else if (etd.equals("W")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ค้าส่ง" + "_");
+                    }
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + creditName + " " + TAB + countRefNo + Space + " ใบเสร็จ " + " ลูกค้า " + b_cust + " ท่าน " + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " มูลค่า " + TAB + DecFmt.format(Double.parseDouble(b_netttoal)) + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " เฉลี่ยต่อคน " + TAB + DecFmt.format(Double.parseDouble(AVGPerCust)) + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " เฉลี่ยต่อใบเสร็จ " + TAB + DecFmt.format(Double.parseDouble(AVGPerBill)) + "_");
+                    t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+                    //b_etd, b_cust, countb_refnoE, creditName, b_nettotal
+                }
+                t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+            }
+            if (list1NoCashD.size() > 0) {
+                for (int i = 0; i < list1NoCashD.size(); i++) {
+                    String etd = list1NoCashD.get(i)[0].toString();
+                    String b_cust = list1NoCashD.get(i)[1].toString();
+                    String countRefNo = list1NoCashD.get(i)[2].toString();
+                    String creditName = list1NoCashD.get(i)[3].toString();
+                    String b_netttoal = list1NoCashD.get(i)[4].toString();
+                    String AVGPerCust = list1NoCashD.get(i)[5].toString();
+                    String AVGPerBill = list1NoCashD.get(i)[6].toString();
+                    if (etd.equals("E")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ทานในร้าน" + "_");
+                    } else if (etd.equals("D")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ห่อกลับ" + "_");
+                    } else if (etd.equals("P")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ส่ง" + "_");
+                    } else if (etd.equals("P")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ปิ่นโต" + "_");
+                    } else if (etd.equals("W")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ค้าส่ง" + "_");
+                    }
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + creditName + TAB + " " + countRefNo + Space + " ใบเสร็จ " + " ลูกค้า " + b_cust + " ท่าน " + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " มูลค่า " + TAB + DecFmt.format(Double.parseDouble(b_netttoal)) + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " เฉลี่ยต่อคน " + TAB + DecFmt.format(Double.parseDouble(AVGPerCust)) + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " เฉลี่ยต่อใบเสร็จ " + TAB + DecFmt.format(Double.parseDouble(AVGPerBill)) + "_");
+                    t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+                    //b_etd, b_cust, countb_refnoE, creditName, b_nettotal
+                }
+                t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+            }
+            if (list1NoCashP.size() > 0) {
+                for (int i = 0; i < list1NoCashP.size(); i++) {
+                    String etd = list1NoCashP.get(i)[0].toString();
+                    String b_cust = list1NoCashP.get(i)[1].toString();
+                    String countRefNo = list1NoCashP.get(i)[2].toString();
+                    String creditName = list1NoCashP.get(i)[3].toString();
+                    String b_netttoal = list1NoCashP.get(i)[4].toString();
+                    String AVGPerCust = list1NoCashP.get(i)[5].toString();
+                    String AVGPerBill = list1NoCashP.get(i)[6].toString();
+                    if (etd.equals("E")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ทานในร้าน" + "_");
+                    } else if (etd.equals("D")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ห่อกลับ" + "_");
+                    } else if (etd.equals("P")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ส่ง" + "_");
+                    } else if (etd.equals("P")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ปิ่นโต" + "_");
+                    } else if (etd.equals("W")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ค้าส่ง" + "_");
+                    }
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + creditName + " " + countRefNo + " ใบเสร็จ " + " ลูกค้า " + b_cust + " ท่าน " + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " มูลค่า " + TAB + DecFmt.format(Double.parseDouble(b_netttoal)) + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " เฉลี่ยต่อคน " + TAB + DecFmt.format(Double.parseDouble(AVGPerCust)) + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " เฉลี่ยต่อใบเสร็จ " + TAB + DecFmt.format(Double.parseDouble(AVGPerBill)) + "_");
+                    t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+                    //b_etd, b_cust, countb_refnoE, creditName, b_nettotal
+                }
+                t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+            }
+            if (list1NoCashW.size() > 0) {
+                for (int i = 0; i < list1NoCashW.size(); i++) {
+                    String etd = list1NoCashW.get(i)[0].toString();
+                    String b_cust = list1NoCashW.get(i)[1].toString();
+                    String countRefNo = list1NoCashW.get(i)[2].toString();
+                    String creditName = list1NoCashW.get(i)[3].toString();
+                    String b_netttoal = list1NoCashW.get(i)[4].toString();
+                    String AVGPerCust = list1NoCashW.get(i)[5].toString();
+                    String AVGPerBill = list1NoCashW.get(i)[6].toString();
+                    if (etd.equals("E")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ทานในร้าน" + "_");
+                    } else if (etd.equals("D")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ห่อกลับ" + "_");
+                    } else if (etd.equals("P")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ส่ง" + "_");
+                    } else if (etd.equals("P")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ปิ่นโต" + "_");
+                    } else if (etd.equals("W")) {
+                        t += ("colspan=4 align=left><font face=Angsana New size=1>" + "ค้าส่ง" + "_");
+                    }
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + creditName + " " + countRefNo + " ใบเสร็จ " + " ลูกค้า " + IntFmt.format(b_cust) + " ท่าน " + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " มูลค่า " + TAB + DecFmt.format(Double.parseDouble(b_netttoal)) + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " เฉลี่ยต่อคน " + TAB + DecFmt.format(Double.parseDouble(AVGPerCust)) + "_");
+                    t += ("colspan=4 align=left><font face=Angsana New size=1>" + " เฉลี่ยต่อใบเสร็จ " + TAB + DecFmt.format(Double.parseDouble(AVGPerBill)) + "_");
+                    t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+                    //b_etd, b_cust, countb_refnoE, creditName, b_nettotal
+                }
+                t += ("colspan=4 align=center><font face=Angsana New size=1>_");
+            }
+            t = changeReportLanguage(t);
+            PrinterDriverControl pd = new PrinterDriverControl();
+            String[] strs = t.split("_");
+
+            for (String data1 : strs) {
+                pd.addTextIFont(data1);
+            }
+            pd.printReportHTML();
         }
-        pd.printReportHTML();
+
     }
 
     public void printGroup(PluRec[] GArray, ArrayList listDeptReport) {
@@ -3967,8 +3993,10 @@ public class PPrint {
                             }
                             rs.close();
                             stmt.close();
+
                         } catch (SQLException e) {
-                            AppLogUtil.log(PPrint.class, "error", e);
+                            AppLogUtil.log(PPrint.class,
+                                    "error", e);
                         } finally {
                             mysqlConnect.closeConnection(this.getClass());
                         }
@@ -4006,8 +4034,10 @@ public class PPrint {
                             }
                             rs.close();
                             stmt.close();
+
                         } catch (SQLException e) {
-                            AppLogUtil.log(PPrint.class, "error", e);
+                            AppLogUtil.log(PPrint.class,
+                                    "error", e);
                         } finally {
                             mysqlConnect.closeConnection(this.getClass());
                         }
@@ -4029,8 +4059,10 @@ public class PPrint {
 
                             rs.close();
                             stmt.close();
+
                         } catch (SQLException e) {
-                            AppLogUtil.log(PPrint.class, "error", e);
+                            AppLogUtil.log(PPrint.class,
+                                    "error", e);
                         } finally {
                             mysqlConnect.closeConnection(this.getClass());
                         }
@@ -4277,8 +4309,10 @@ public class PPrint {
                     }
                     rs.close();
                     stmt.close();
+
                 } catch (SQLException e) {
-                    AppLogUtil.log(PPrint.class, "error", e);
+                    AppLogUtil.log(PPrint.class,
+                            "error", e);
                 } finally {
                     mysqlConnect.closeConnection(this.getClass());
                 }
@@ -4312,8 +4346,10 @@ public class PPrint {
                     }
                     rs.close();
                     stmt.close();
+
                 } catch (SQLException e) {
-                    AppLogUtil.log(PPrint.class, "error", e);
+                    AppLogUtil.log(PPrint.class,
+                            "error", e);
                 } finally {
                     mysqlConnect.closeConnection(this.getClass());
                 }
@@ -4335,8 +4371,10 @@ public class PPrint {
 
                     rs.close();
                     stmt.close();
+
                 } catch (SQLException e) {
-                    AppLogUtil.log(PPrint.class, "error", e);
+                    AppLogUtil.log(PPrint.class,
+                            "error", e);
                 } finally {
                     mysqlConnect.closeConnection(this.getClass());
                 }
@@ -4523,8 +4561,10 @@ public class PPrint {
                             }
                             rs.close();
                             stmt.close();
+
                         } catch (SQLException e) {
-                            AppLogUtil.log(PPrint.class, "error", e);
+                            AppLogUtil.log(PPrint.class,
+                                    "error", e);
                         } finally {
                             mysqlConnect.closeConnection(this.getClass());
                         }
@@ -4562,8 +4602,10 @@ public class PPrint {
                             }
                             rs.close();
                             stmt.close();
+
                         } catch (SQLException e) {
-                            AppLogUtil.log(PPrint.class, "error", e);
+                            AppLogUtil.log(PPrint.class,
+                                    "error", e);
                         } finally {
                             mysqlConnect.closeConnection(this.getClass());
                         }
@@ -4783,8 +4825,10 @@ public class PPrint {
                 }
                 rs.close();
                 stmt.close();
+
             } catch (SQLException e) {
-                AppLogUtil.log(PPrint.class, "error", e);
+                AppLogUtil.log(PPrint.class,
+                        "error", e);
             } finally {
                 mysqlConnect.closeConnection(this.getClass());
             }
@@ -4828,8 +4872,10 @@ public class PPrint {
                 }
                 rs.close();
                 stmt.close();
+
             } catch (SQLException e) {
-                AppLogUtil.log(PPrint.class, "error", e);
+                AppLogUtil.log(PPrint.class,
+                        "error", e);
             } finally {
                 mysqlConnect.closeConnection(this.getClass());
             }
@@ -4921,8 +4967,10 @@ public class PPrint {
             }
             rs.close();
             stmt.close();
+
         } catch (SQLException e) {
-            AppLogUtil.log(PPrint.class, "error", e);
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
         }
@@ -4966,9 +5014,11 @@ public class PPrint {
             try (Statement stmt = mysqlConnect.getConnection().createStatement()) {
                 String sql = "UPDATE tablefile SET PrintChkBill= 'Y' WHERE Tcode='" + table + "'";
                 stmt.executeUpdate(sql);
+
             }
         } catch (SQLException e) {
-            AppLogUtil.log(PPrint.class, "error", e);
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
         }
@@ -5051,8 +5101,10 @@ public class PPrint {
             }
             rs.close();
             stmt.close();
+
         } catch (SQLException e) {
-            AppLogUtil.log(PPrint.class, "error", e);
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
         }
@@ -5089,8 +5141,10 @@ public class PPrint {
             credit[1] = dAmt + "";
             rs.close();
             stmt.close();
+
         } catch (SQLException e) {
-            AppLogUtil.log(PPrint.class, "error", e);
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
         }
@@ -5345,7 +5399,59 @@ public class PPrint {
             listObj.add(new Object[]{countb_refnoW});
 
         } catch (SQLException e) {
-            AppLogUtil.log(PPrint.class, "error", e);
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
+        } finally {
+            mysqlConnect.closeConnection(this.getClass());
+        }
+
+        return listObj;
+    }
+
+    private List<Object[]> docAnalyseNoCash(String date1, String date2, String ETD) {
+        List<Object[]> listObj = new ArrayList<>();
+        String sqlSelectDocType = "select count(b_refno) b_refno,"
+                + "b_etd,sum(b_cust) b_cust, "
+                + "sum(b_nettotal)-sum(b_serviceamt) b_nettotal,"
+                + " sum(b_vat) b_vat ,"
+                + "b_crcode1,"
+                + "crf.crname "
+                + "from billno "
+                + "inner join creditfile crf "
+                + "on crf.crcode = b_crcode1 "
+                + "where b_void<>'V'"
+                + "and b_etd='" + ETD + "' "
+                + "and b_cramt1<>'0' and b_cash='0' "
+                + "group by b_etd, b_crcode1";
+
+        mysqlConnect.open(this.getClass());
+        try {
+            int countb_refno = 0;
+            double b_nettotal = 0;
+
+            String creditName = "";
+            String b_etd = "";
+            String b_cust = "";
+            double AVGPerHead = 0.00;
+            double AVGPerBill = 0.00;
+            Statement stmt = mysqlConnect.getConnection().createStatement();
+            ResultSet rs = stmt.executeQuery(sqlSelectDocType);
+            while (rs.next()) {
+                b_etd = rs.getString("b_etd");
+                creditName = rs.getString("crname");
+                countb_refno = rs.getInt("b_refno");
+                b_cust = rs.getString("b_cust");
+                b_nettotal = rs.getDouble("b_nettotal");
+                AVGPerHead = b_nettotal / Double.parseDouble(b_cust);
+                AVGPerBill = b_nettotal / countb_refno;
+                listObj.add(new Object[]{b_etd, b_cust, countb_refno, creditName, b_nettotal, AVGPerHead, AVGPerBill});
+            }
+            rs.close();
+            stmt.close();
+
+        } catch (SQLException e) {
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
         }
@@ -5381,8 +5487,10 @@ public class PPrint {
 
             rs.close();
             stmt.close();
+
         } catch (SQLException e) {
-            AppLogUtil.log(PPrint.class, "error", e);
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
         }
@@ -5403,10 +5511,12 @@ public class PPrint {
                 if (rs.next()) {
                     R_EMP = ThaiUtil.ASCII2Unicode(rs.getString("R_EmpName").replace(">", "").replace("<", "").replace("_", ""));
                     b.setEmploy(R_EMP);
+
                 }
             }
         } catch (SQLException e) {
-            AppLogUtil.log(PPrint.class, "error", e);
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
         }
@@ -5433,8 +5543,10 @@ public class PPrint {
             rs1.close();
             rs.close();
             stmt.close();
+
         } catch (SQLException e) {
-            AppLogUtil.log(PPrint.class, "error", e);
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
         }
@@ -5467,9 +5579,11 @@ public class PPrint {
                 cuname = ThaiUtil.ASCII2Unicode(rs.getString("cuname"));
                 total = rs.getDouble("total");
                 listObj.add(new Object[]{cuname, total});
+
             }
         } catch (SQLException e) {
-            AppLogUtil.log(PPrint.class, "error", e);
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
         }
@@ -5508,6 +5622,7 @@ public class PPrint {
         if (billLanguage.equals("th")) {
             t = t.replace("CASH IN DRAWER", "เงินสดในลิ้นชัก");
             t = t.replace("FOOD", "อาหาร");
+            t = t.replace("อาหาร PANDA ", "FOOD PANDA");
             t = t.replace("BEVERAGE", "เครื่องดื่ม");
             t = t.replace("PRODUCT", "สินค้า");
             t = t.replace("TOTAL-SALES", "รวมยอดขายตามป้าย");
@@ -5565,8 +5680,10 @@ public class PPrint {
                 cuName = ThaiUtil.ASCII2Unicode(rs.getString("cuname"));
             }
             rs.close();
+
         } catch (SQLException e) {
-            AppLogUtil.log(PPrint.class, "error", e);
+            AppLogUtil.log(PPrint.class,
+                    "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
         }

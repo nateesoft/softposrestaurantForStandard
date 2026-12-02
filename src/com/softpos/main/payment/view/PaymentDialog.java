@@ -1,5 +1,6 @@
 package com.softpos.main.payment.view;
 
+import com.softpos.connection.database.MySQLConnect;
 import com.softpos.pos.core.controller.AppContext;
 import com.softpos.main.pos.view.DiscountDialog;
 import com.softpos.pos.core.controller.BalanceControl;
@@ -15,7 +16,6 @@ import com.softpos.constants.PublicVar;
 import com.softpos.main.program.AddNewArCustomer;
 import com.softpos.main.pos.view.MemberDialog;
 import com.softpos.pos.core.controller.PaymentControl;
-import com.softpos.pos.core.controller.DatabaseConnection;
 import com.softpos.pos.core.controller.MainSaleControl;
 import com.softpos.pos.core.controller.TableFileControl;
 import com.softpos.main.floorplan.view.AdvertisingScreen;
@@ -46,7 +46,6 @@ import com.softpos.util.JTableUtility;
 import com.softpos.util.LoadingOverlay;
 import com.softpos.util.MSG;
 import com.softpos.util.NumberUtil;
-import com.softpos.util.NumberUtil;
 import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.util.concurrent.ExecutionException;
@@ -66,7 +65,7 @@ public class PaymentDialog extends javax.swing.JDialog {
     private java.util.List<SaleInfoPanel.Item> orderItems = new java.util.ArrayList<>();
     private POSConfigSetup CONFIG;
     private PaymentControl checkBillControl = AppContext.getCheckBillController();
-    private DatabaseConnection databaseConnection = AppContext.getDatabaseConnection();
+    private final MySQLConnect mysqlConnect = new MySQLConnect();
     private final BranchControl BranchControl = AppContext.getBranchControl();
     private final BalanceControl BalanceControl = AppContext.getBalanceControl();
     private final PUtility PUtility = new PUtility();
@@ -2659,9 +2658,11 @@ public class PaymentDialog extends javax.swing.JDialog {
     }
 
     private void clearTempSet(String tableNo) {
+        mysqlConnect.open(this.getClass());
         String sql = "delete from tempset "
                 + "where PTableNo='" + tableNo + "'";
-        databaseConnection.executeUpdate(sql);
+        mysqlConnect.executeUpdate(sql);
+        mysqlConnect.close();
     }
 
     private void checkBillOK() {
@@ -2696,24 +2697,30 @@ public class PaymentDialog extends javax.swing.JDialog {
     }
 
     private void backupTempBalance() {
+        mysqlConnect.open(this.getClass());
         String sql1 = "delete from temp_balance where r_table='" + tableNo + "'";
         String sql2 = "insert ignore into temp_balance select * from balance "
                 + "where r_table='" + tableNo + "' order by r_index";
-        databaseConnection.executeUpdate(sql1);
-        databaseConnection.executeUpdate(sql2);
+        mysqlConnect.executeUpdate(sql1);
+        mysqlConnect.executeUpdate(sql2);
+        mysqlConnect.close();
     }
 
     private void restoreTempBalance() {
+        mysqlConnect.open(this.getClass());
         if (checkBillControl.restoreTempBalance(tableNo)) {
             String sql1 = "delete from balance where r_table='" + tableNo + "'";
             String sql2 = "insert into balance select * from temp_balance where r_table='" + tableNo + "' order by r_index";
-            databaseConnection.executeUpdate(sql1);
-            databaseConnection.executeUpdate(sql2);
+            mysqlConnect.executeUpdate(sql1);
+            mysqlConnect.executeUpdate(sql2);
         }
+        mysqlConnect.close();
     }
 
     private void clearTempGift() {
-        databaseConnection.executeUpdate("delete from tempgift");
+        mysqlConnect.open(this.getClass());
+        mysqlConnect.executeUpdate("delete from tempgift");
+        mysqlConnect.close();
     }
 
     private boolean checkStatusCreditData() {
@@ -2740,6 +2747,7 @@ public class PaymentDialog extends javax.swing.JDialog {
 
     public void UpdateMember(String choice) {
         String sql = "";
+        mysqlConnect.open(this.getClass());
         if (choice.equals("Ins")) {
         } else {
             sql = "Update tablefile "
@@ -2748,12 +2756,14 @@ public class PaymentDialog extends javax.swing.JDialog {
         }
         switch (choice) {
             case "Ins":
-                databaseConnection.executeUpdate(sql);
+                mysqlConnect.executeUpdate(sql);
                 break;
             case "Del":
-                databaseConnection.executeUpdate(sql);
+                mysqlConnect.executeUpdate(sql);
                 break;
         }
+        
+        mysqlConnect.close();
     }
 
     private int foodCenterQueueId = -1;
@@ -2801,6 +2811,7 @@ public class PaymentDialog extends javax.swing.JDialog {
      * Cancel the queue and make the table printable again so a retry creates a fresh queue and ticket.
      */
     private void foodCenterQueueFailed() {
+        mysqlConnect.open(this.getClass());
         QueueService.setReceiptQueueNo(0);
         if (!QueueService.isFoodCenter() || foodCenterQueueId <= 0) {
             return;
@@ -2809,10 +2820,11 @@ public class PaymentDialog extends javax.swing.JDialog {
         QueueService.setStatus(foodCenterQueueId, QueueService.CANCEL);
         QueueMonitor.getInstance().refreshNow();
         foodCenterQueueId = -1;
-        databaseConnection.executeUpdate("update balance set r_kicprint='' where r_table='" + tableNo
+        mysqlConnect.executeUpdate("update balance set r_kicprint='' where r_table='" + tableNo
                 + "' and trantype is null and r_kicprint='P'");
         MSG.ERR(this, "บันทึกบิลไม่สำเร็จ ยกเลิกคิว " + queueNo + " แล้ว\n"
                 + "ใบสั่งครัวคิว " + queueNo + " ที่พิมพ์ไปแล้วให้ยกเลิก แล้วกดชำระเงินใหม่อีกครั้ง");
+        mysqlConnect.close();
     }
 
     /** FoodCenter: link the queue to the bill and tell the cashier/customer the queue number. */
@@ -2930,6 +2942,7 @@ public class PaymentDialog extends javax.swing.JDialog {
         CheckKicPrint();
 
         //update r_kicprint
+        mysqlConnect.open(this.getClass());
         String sql = "update balance "
                 + "set r_kicprint='P',"
                 + "r_pause='Y' "
@@ -2937,7 +2950,8 @@ public class PaymentDialog extends javax.swing.JDialog {
                 + "and r_kicprint<>'P' "
                 + "and r_printOk='Y' "
                 + "and r_kic<>'';";
-        databaseConnection.executeUpdate(sql);
+        mysqlConnect.executeUpdate(sql);
+        mysqlConnect.close();
     }
 
     private void CheckKicPrint() {

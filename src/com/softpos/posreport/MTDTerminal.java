@@ -1358,42 +1358,7 @@ private void cmdDateChoose2ActionPerformed(java.awt.event.ActionEvent evt) {//GE
             mysqlConnect.closeConnection(this.getClass());
         }
 
-        t += ("colspan=3 align=center><font face=Angsana New size=1>" + "===========================") + "_";
-        t += ("colspan=2 align=left><font face=Angsana New size=1>" + "SaleType" + TAB + "Docket" + TAB + "CC" + "</td><td align=center><font face=Angsana New size=1>" + "Amount" + "_");
-        t += ("colspan=3 align=center><font face=Angsana New size=1>" + "===========================") + "_";
-
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + "Dine - In" + TAB + IntFmt.format(frec.Eat_In_Cnt)) + "_";
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + TAB + PUtility.DataFullSpace(IntFmt.format(frec.Eat_In_Cust), 4) + TAB + "<td align=right><font face=Angsana New size=1>" + PUtility.DataFullR(DecFmt.format(frec.Eat_In_Amt), 8) + "_");
-
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + "Take Away" + TAB + IntFmt.format(frec.Take_AwayCnt)) + "_";
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + TAB + PUtility.DataFullSpace(IntFmt.format(frec.Take_AwayCust), 4) + TAB + "<td align=right><font face=Angsana New size=1>" + PUtility.DataFullR(DecFmt.format(frec.Take_AwayAmt), 8) + "_");
-
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + "Delivery" + TAB + IntFmt.format(frec.DeliveryCnt)) + "_";
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + TAB + PUtility.DataFullSpace(IntFmt.format(frec.DeliveryCust), 4) + TAB + "<td align=right><font face=Angsana New size=1>" + PUtility.DataFullR(DecFmt.format(frec.DeliveryAmt), 8) + "_");
-        t += ("colspan=3 align=center><font face=Angsana New size=1>" + "===========================") + "_";
-
-//        t += ("colspan=2 align=left><font face=Angsana New size=1>" + "Dine - In" + TAB + IntFmt.format(frec.Eat_In_Cnt) + TAB + PUtility.DataFullSpace(IntFmt.format(frec.Eat_In_Cust), 4) + TAB + "</td><td align=right><font face=Angsana New size=1>" + PUtility.DataFullR(DecFmt.format(frec.Eat_In_Amt), 8) + "_");
-//        t += ("colspan=2 align=left><font face=Angsana New size=1>" + "Take Away" + TAB + IntFmt.format(frec.Take_AwayCnt) + TAB + PUtility.DataFullSpace(IntFmt.format(frec.Take_AwayCust), 4) + TAB + "</td><td align=right><font face=Angsana New size=1>" + PUtility.DataFullR(DecFmt.format(frec.Take_AwayAmt), 8) + "_");
-//        t += ("colspan=2 align=left><font face=Angsana New size=1>" + "Delivery" + TAB + IntFmt.format(frec.DeliveryCnt) + TAB + PUtility.DataFullSpace(IntFmt.format(frec.DeliveryCust), 4) + TAB + "</td><td align=right><font face=Angsana New size=1>" + PUtility.DataFullR(DecFmt.format(frec.DeliveryAmt), 8) + "_");
-//        t += ("colspan=3 align=center><font face=Angsana New size=1>" + "===========================") + "_";
-        t += ("colspan=3 align=center><font face=Angsana New size=1>" + "Analysts") + "_";
-        t += ("colspan=3 align=center><font face=Angsana New size=1>" + "_");
-        t += ("align=right><font face=Angsana New size=1>" + "DineIn" + TAB + "</td><td align=center><font face=Angsana New size=1>" + "TakeAway" + "</td><td align=right><font face=Angsana New size=1>" + "Delivery" + "_");
-        t += ("colspan=3 align=center><font face=Angsana New size=1>" + "-----------------------------------------------") + "_";
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + "Gross Sales") + "_";
-        t += ("width=10 align=left><font face=Angsana New size=1>" + TAB + PUtility.DataFullSpace(DecFmt.format(frec.Dept_Sum - totalDiscount), 13) + "</td><td align=right><font face=Angsana New size=1>" + DecFmt.format(totalT) + "</td><td align=right><font face=Angsana New size=1>" + DecFmt.format(totalD)) + "_";
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + "Net Sales") + "_";
-        t += ("align=left><font face=Angsana New size=1>" + TAB + PUtility.DataFullSpace(DecFmt.format(nettotalE), 13) + "</td><td align=right><font face=Angsana New size=1>" + DecFmt.format(nettotalT) + "</td><td align=right><font face=Angsana New size=1>" + DecFmt.format(nettotalD)) + "_";
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + "Docket") + "_";
-        t += ("align=left><font face=Angsana New size=1>" + TAB + PUtility.DataFullSpace(IntFmt.format(countBillE), 13) + "</td><td align=right><font face=Angsana New size=1>" + IntFmt.format(countBillT) + "</td><td align=right><font face=Angsana New size=1>" + IntFmt.format(countBillD)) + "_";
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + "Customer") + "_";
-        t += ("align=left><font face=Angsana New size=1>" + TAB + PUtility.DataFullSpace(DecFmt.format(countCCE), 13) + "</td><td align=right><font face=Angsana New size=1>" + DecFmt.format(countCCT) + "</td><td align=right><font face=Angsana New size=1>" + DecFmt.format(countCCD)) + "_";
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + "AVG/Dock") + "_";
-        t += ("align=left><font face=Angsana New size=1>" + TAB + PUtility.DataFullSpace(DecFmt.format(AVG_DockE), 13) + "</td><td align=right><font face=Angsana New size=1>" + DecFmt.format(AVG_DockT) + "</td><td align=right><font face=Angsana New size=1>" + DecFmt.format(AVG_DockD)) + "_";
-        t += ("colspan=3 align=left><font face=Angsana New size=1>" + "AVG/Head") + "_";
-        t += ("align=left><font face=Angsana New size=1>" + TAB + PUtility.DataFullSpace(DecFmt.format(AVG_CCE), 13) + "</td><td align=right><font face=Angsana New size=1>" + DecFmt.format(AVG_CCT) + "</td><td align=right><font face=Angsana New size=1>" + DecFmt.format(AVG_CCD)) + "_";
-        t += ("colspan=3 align=center><font face=Angsana New size=1>" + "-----------------------------------------------") + "_";
-        t = changeReportLanguage(t);
+         t = changeReportLanguage(t);
 
         PrinterDriverControl pd = new PrinterDriverControl();
         String[] strs = t.split("_");
@@ -1598,12 +1563,6 @@ private void cmdDateChoose2ActionPerformed(java.awt.event.ActionEvent evt) {//GE
                     + "and s_date between'" + Datefmt.format(TDate1) + "' and '" + Datefmt.format(TDate2) + "' "
                     + "and B_CardNo1 <>'' "
                     + "and b_void<>'V' group by b_crcode1 order by b_crcode1";
-//            String SqlQuery = "select COUNT(B_CardNo1),sum(B_CrAmt1) "
-//                    + "from S_invoice "
-//                    + "where b_macno between'" + macNo1 + "' and '" + macNo2 + "' "
-//                    + "and s_date between'" + Datefmt.format(TDate1) + "' and '" + Datefmt.format(TDate2) + "' "
-//                    + "and B_CardNo1 <>'' "
-//                    + "and b_void<>'V' order by b_refno";
             ResultSet rs = stmt.executeQuery(SqlQuery);
             String CardNo = "";
             String Amt = "";

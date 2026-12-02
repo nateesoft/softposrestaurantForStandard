@@ -1,5 +1,6 @@
 package com.softpos.main.floorplan.view;
 
+import com.softpos.connection.database.MySQLConnect;
 import com.softpos.pos.core.controller.AppContext;
 import com.softpos.pos.core.controller.FloorPlanControl;
 import com.softpos.main.program.CheckStockNow;
@@ -20,7 +21,6 @@ import com.softpos.pos.core.controller.ProductControl;
 import com.softpos.constants.PublicVar;
 import com.softpos.main.program.SaveMenuIntoBOR;
 import com.softpos.pos.core.controller.BillControl;
-import com.softpos.pos.core.controller.DatabaseConnection;
 import com.softpos.pos.core.controller.EmployeeControl;
 import com.softpos.pos.core.controller.IngedientControl;
 import com.softpos.pos.core.controller.PosUserControl;
@@ -105,12 +105,12 @@ public class FloorPlanDialog extends javax.swing.JFrame {
 
     private final ProductControl productControl = AppContext.getProductControl();
     private final FloorPlanControl floorPlanControl = AppContext.getFloorPlanController();
-    private final DatabaseConnection databaseConnection = AppContext.getDatabaseConnection();
     private final PUtility PUtility = new PUtility();
     private final BalanceControl BalanceControl = AppContext.getBalanceControl();
     private final PosControl PosControl = AppContext.getPosControl();
     private final POSHWSetup POSHWSetup = new POSHWSetup();
     private final POSConfigSetup POSConfigSetup = new POSConfigSetup();
+    private final MySQLConnect mysqlConnect = new MySQLConnect();
 
     private static class FloorInitData {
 
@@ -155,12 +155,6 @@ public class FloorPlanDialog extends javax.swing.JFrame {
             queueMenu.add(queueItem);
             jMenuBar1.add(queueMenu);
         }
-
-//        jMenu9.setVisible(false);
-//        jMenu1.setVisible(true);
-//        jMenu2.setVisible(false);
-//        jMenu3.setVisible(true);
-//        jMenu4.setVisible(false);
 
         jSeparator3.setVisible(false);
         MShowDailyEJ1.setVisible(false);
@@ -1373,6 +1367,8 @@ public class FloorPlanDialog extends javax.swing.JFrame {
     private void jMenuItem38ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuItem38ActionPerformed
         boolean dialogResult = MSG.CONF(this, "ต้องการดึงรายการยกเลิกบิลล่าสุดใช่หรือไม่");
         if (dialogResult) {
+            mysqlConnect.open(this.getClass());
+            
             BillControl billControl = AppContext.getBillControl();
             BillNoBean billNoBean = billControl.getLastBillNo();
             if (billNoBean != null) {
@@ -1391,7 +1387,7 @@ public class FloorPlanDialog extends javax.swing.JFrame {
                     for (TSaleBean tSaleBean : lisTSale) {
                         if (!updated) {
                             String sql = "update tablefile set tcustomer='" + b_cust + "' where tcode='" + tableNo + "'";
-                            databaseConnection.executeUpdate(sql);
+                            mysqlConnect.executeUpdate(sql);
                             updated = true;
                         }
                         String pcode = tSaleBean.getR_PluCode();
@@ -1403,6 +1399,8 @@ public class FloorPlanDialog extends javax.swing.JFrame {
                     addButton();
                 }
             }
+            
+            mysqlConnect.close();
             // Saving code here
         }
     }//GEN-LAST:event_jMenuItem38ActionPerformed
@@ -2386,7 +2384,10 @@ public class FloorPlanDialog extends javax.swing.JFrame {
         }
     }
 
-    /** FoodCenter: the typed number is a queue number to call by voice, not a table. */
+    /**
+     * FoodCenter: the typed number is a queue number to call by voice, not a
+     * table.
+     */
     private void callQueue(String typed) {
         int queueNo;
         try {
@@ -2441,20 +2442,24 @@ public class FloorPlanDialog extends javax.swing.JFrame {
         }
 
         private void showPOS(String tableNo) {
+            mysqlConnect.open(this.getClass());
+            
             String sql = "update tablefile "
                     + "set TUser='',"
                     + "TLoginDate='" + DateUtil.getMySQL_yyyyMMdd() + "',"
                     + "TLoginTime='" + DateUtil.getMySQL_HHmmss() + "',"
                     + "Macno='" + PublicVar.MACNO + "' "
                     + "where TCode = '" + tableNo + "'";
-            databaseConnection.executeUpdate(sql);
+            mysqlConnect.executeUpdate(sql);
 
             sql = "delete from tempset where ptableno='" + tableNo + "';";
-            databaseConnection.executeUpdate(sql);
+            mysqlConnect.executeUpdate(sql);
 
             if (autoRefreshTimer != null) {
                 autoRefreshTimer.stop();
             }
+            
+            mysqlConnect.close();
 
             AppLogUtil.info("FloorPlanDialog (MouseFocusAction) => showPOS: Open Table: " + tableNo);
             TestEventBus.fire(TestEventBus.Event.TABLE_SELECTED, "table=" + tableNo + " [click]");
@@ -2504,17 +2509,19 @@ public class FloorPlanDialog extends javax.swing.JFrame {
                         login.setVisible(true);
 
                         if (!login.getLoginPWD().equals("")) {
+                            mysqlConnect.open(this.getClass());
+                            
                             EmployeeControl employeeControl = AppContext.getEmployeeControl();
                             if (employeeControl.getEmployeeByCode(login.getLoginPWD())) {
                                 login.setVisible(false);
 
                                 String sql = "update tablefile "
                                         + "set TUser='" + login.getLoginPWD() + "',"
-                                        + "TLoginDate='"+DateUtil.getMySQL_yyyyMMdd()+"',"
-                                        + "TLoginTime='"+DateUtil.getMySQL_HHmmss()+"',"
+                                        + "TLoginDate='" + DateUtil.getMySQL_yyyyMMdd() + "',"
+                                        + "TLoginTime='" + DateUtil.getMySQL_HHmmss() + "',"
                                         + "Macno='" + PublicVar.MACNO + "' "
                                         + "where TCode = '" + tableNo + "'";
-                                databaseConnection.executeUpdate(sql);
+                                mysqlConnect.executeUpdate(sql);
                                 PublicVar.EMP_CODE = login.getLoginPWD();
                                 showPOS(tableNo);
                             } else {
@@ -2523,6 +2530,8 @@ public class FloorPlanDialog extends javax.swing.JFrame {
                                 }
                                 login.setVisible(false);
                             }
+                            
+                            mysqlConnect.close();
                         }
                     } else {
                         AppLogUtil.info("P_EmpUse: " + P_EmpUse);
@@ -2609,11 +2618,12 @@ public class FloorPlanDialog extends javax.swing.JFrame {
     }
 
     private void updateTempTset(BalanceBean bBean, String r_etd, String tableNo, ProductBean productBean) {
-
+        mysqlConnect.open(this.getClass());
+        
         String sqlUpd = "update tempset set "
                 + "PIndex='" + bBean.getR_Index() + "' "
                 + "where PTableNo='" + bBean.getR_Table() + "' ";
-        databaseConnection.executeUpdate(sqlUpd);
+        mysqlConnect.executeUpdate(sqlUpd);
 
         List<TempsetBean> listTempset = floorPlanControl.getTempsetByPIndex(bBean.getR_Index());
         for (TempsetBean tempsetBean : listTempset) {
@@ -2732,19 +2742,22 @@ public class FloorPlanDialog extends javax.swing.JFrame {
 
         //clear tempset
         String sqlClear = "delete from tempset where PTableNo='" + bBean.getR_Table() + "'";
-        databaseConnection.executeUpdate(sqlClear);
+        mysqlConnect.executeUpdate(sqlClear);
+        mysqlConnect.close();
     }
 
     private void updateBalanceOptionFromTemp(String R_Index, String TableNo, String PCode) {
         TempsetBean tempsetBean = floorPlanControl.getPOptionFromTempSet(R_Index, PCode);
         if (tempsetBean != null) {
+            mysqlConnect.open(this.getClass());
             String sqlUpdate = "update balance "
                     + "set R_Opt1='" + ThaiUtil.Unicode2ASCII(tempsetBean.getPOption()) + "',"
                     + "R_LinkIndex='" + R_Index + "' "
                     + "where R_Table='" + TableNo + "' "
                     + "and R_PluCode='" + PCode + "' "
                     + "and R_LinkIndex=''";
-            databaseConnection.executeUpdate(sqlUpdate);
+            mysqlConnect.executeUpdate(sqlUpdate);
+            mysqlConnect.close();
         }
     }
 

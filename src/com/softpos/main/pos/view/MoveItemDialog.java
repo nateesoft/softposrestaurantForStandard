@@ -1,9 +1,9 @@
 package com.softpos.main.pos.view;
 
+import com.softpos.connection.database.MySQLConnect;
 import com.softpos.constants.PublicVar;
 import com.softpos.pos.core.controller.AppContext;
 import com.softpos.pos.core.controller.BalanceControl;
-import com.softpos.pos.core.controller.DatabaseConnection;
 import com.softpos.pos.core.controller.TableFileControl;
 import com.softpos.pos.core.controller.TableMoveControl;
 import com.softpos.pos.core.model.BalanceBean;
@@ -22,7 +22,7 @@ public class MoveItemDialog extends javax.swing.JDialog {
     private String TABLE_2;
     private boolean loadDataActive = false;
     private TableFileControl tableFileControl = AppContext.getTableFileControl();
-    private final DatabaseConnection databaseConnection = AppContext.getDatabaseConnection();
+    private final MySQLConnect mysqlConnect = new MySQLConnect();
     private final TableMoveControl TableMoveControl = AppContext.getTableMoveControl();
 
     public MoveItemDialog(java.awt.Frame parent, boolean modal, String TABLE_NO) {
@@ -486,9 +486,11 @@ public class MoveItemDialog extends javax.swing.JDialog {
                 TableFileControl tfControl = AppContext.getTableFileControl();
                 tfControl.updateTableNotActive(TABLE_NO);
 
+                mysqlConnect.open(this.getClass());
                 String sql = "update balance set r_linkindex='' "
                         + "where r_table='" + TABLE_2 + "'";
-                databaseConnection.executeUpdate(sql);
+                mysqlConnect.executeUpdate(sql);
+                mysqlConnect.close();
 
                 PublicVar.TableSelected = TABLE_2;
                 this.dispose();

@@ -3,7 +3,6 @@ package com.softpos.printer.control;
 import com.softpos.queue.QueueService;
 import com.softpos.pos.core.controller.AppContext;
 import com.softpos.pos.core.controller.BranchControl;
-import com.softpos.pos.core.controller.DatabaseConnection;
 import com.softpos.pos.core.controller.EmployeeControl;
 import com.softpos.pos.core.controller.TableFileControl;
 import com.softpos.util.ThaiUtil;
@@ -54,7 +53,6 @@ public class PrintSimpleForm {
 
     private final EmployeeControl employeeControl = AppContext.getEmployeeControl();
     private final TableFileControl tableFileControl = AppContext.getTableFileControl();
-    private final DatabaseConnection databaseConnection = AppContext.getDatabaseConnection();
 
     private final MySQLConnect mysqlConnect = new MySQLConnect();
     private final BranchControl BranchControl = AppContext.getBranchControl();
@@ -1031,230 +1029,241 @@ public class PrintSimpleForm {
         } else if (branchBean.getKICChk1().equals("0") && !branchBean.getKIC1().equals("N")) {
             printDriver.printHTMLKitChen(PublicVar.printerDriverKitChenName);
         }
-        try {
-            String sql;
-            if (!listE.isEmpty()) {
+        
+        String sql;
+        if (!listE.isEmpty()) {
+            try {
+                mysqlConnect.open(this.getClass());
+
                 for (int i = 0; i < listE.size(); i++) {
+                    String r_index = listE.get(i).getR_Index();
+                    String r_plucode = listE.get(i).getR_PluCode();
+                    String r_kic = listE.get(i).getR_Kic();
 
-                    try {
-                        String r_index = listE.get(i).getR_Index();
-                        String r_plucode = listE.get(i).getR_PluCode();
-                        String r_kic = listE.get(i).getR_Kic();
-
-                        if (ATFromPrintToKic.equals("PDA")) {
-                            sql = "update balance "
-                                    + "set r_kicprint='P',"
-                                    + "r_pause='Y' "
-                                    + "where r_table='" + tableNo + "' "
-                                    + "and r_kicprint<>'P' "
-                                    + "and r_printOk='Y' "
-                                    + "and r_kic<>'' "
-                                    + "and macno='" + macno + "' "
-                                    + "and trantype = 'PDA'"
-                                    + "and R_Pause='P' "
-                                    + "and r_plucode='" + r_plucode + "' "
-                                    + "and R_kic='" + r_kic + "'"
-                                    + "and r_etd='E' ;";
-                            AppLogUtil.warn(PrintSimpleForm.class, sql);
-                        } else {
-                            sql = "update balance "
-                                    + "set r_kicprint='P',"
-                                    + "r_pause='Y' "
-                                    + "where r_table='" + tableNo + "' "
-                                    + "and r_kicprint<>'P' "
-                                    + "and r_printOk='Y' "
-                                    + "and r_kic<>'' "
-                                    + "and macno='" + macno + "' "
-                                    + "and R_Pause='P' "
-                                    + "and r_plucode='" + r_plucode + "' "
-                                    + "and trantype <> 'PDA'"
-                                    + "and R_kic='" + r_kic + "'"
-                                    + "and r_etd='E' ;";
-                            AppLogUtil.warn(PrintSimpleForm.class, sql);
-                        }
-                        databaseConnection.executeUpdate(sql);
-
-                    } catch (Exception e) {
-                        AppLogUtil.log(PrintSimpleForm.class, "error", e);
+                    if (ATFromPrintToKic.equals("PDA")) {
+                        sql = "update balance "
+                                + "set r_kicprint='P',"
+                                + "r_pause='Y' "
+                                + "where r_table='" + tableNo + "' "
+                                + "and r_kicprint<>'P' "
+                                + "and r_printOk='Y' "
+                                + "and r_kic<>'' "
+                                + "and macno='" + macno + "' "
+                                + "and trantype = 'PDA'"
+                                + "and R_Pause='P' "
+                                + "and r_plucode='" + r_plucode + "' "
+                                + "and R_kic='" + r_kic + "'"
+                                + "and r_etd='E' ;";
+                        AppLogUtil.warn(PrintSimpleForm.class, sql);
+                    } else {
+                        sql = "update balance "
+                                + "set r_kicprint='P',"
+                                + "r_pause='Y' "
+                                + "where r_table='" + tableNo + "' "
+                                + "and r_kicprint<>'P' "
+                                + "and r_printOk='Y' "
+                                + "and r_kic<>'' "
+                                + "and macno='" + macno + "' "
+                                + "and R_Pause='P' "
+                                + "and r_plucode='" + r_plucode + "' "
+                                + "and trantype <> 'PDA'"
+                                + "and R_kic='" + r_kic + "'"
+                                + "and r_etd='E' ;";
+                        AppLogUtil.warn(PrintSimpleForm.class, sql);
                     }
-                }
-            }
-            if (!listT.isEmpty()) {
-                try {
-                    for (int i = 0; i < listT.size(); i++) {
-                        String r_plucode = listT.get(i).getR_PluCode();
-                        String r_kic = listT.get(i).getR_Kic();
-                        if (ATFromPrintToKic.equals("PDA")) {
-                            sql = "update balance "
-                                    + "set r_kicprint='P',"
-                                    + "r_pause='Y' "
-                                    + "where r_table='" + tableNo + "' "
-                                    + "and r_kicprint<>'P' "
-                                    + "and r_printOk='Y' "
-                                    + "and r_kic<>'' "
-                                    + "and macno='" + macno + "' "
-                                    + "and trantype = 'PDA'"
-                                    + "and R_Pause='P' "
-                                    + "and r_plucode='" + r_plucode + "' "
-                                    + "and R_kic='" + r_kic + "'"
-                                    + "and r_etd='T' ;";
-                            AppLogUtil.warn(PrintSimpleForm.class, sql);
-                        } else {
-                            sql = "update balance "
-                                    + "set r_kicprint='P',"
-                                    + "r_pause='Y' "
-                                    + "where r_table='" + tableNo + "' "
-                                    + "and r_kicprint<>'P' "
-                                    + "and r_printOk='Y' "
-                                    + "and r_kic<>'' "
-                                    + "and macno='" + macno + "' "
-                                    + "and R_Pause='P' "
-                                    + "and r_plucode='" + r_plucode + "' "
-                                    + "and trantype <> 'PDA'"
-                                    + "and R_kic='" + r_kic + "'"
-                                    + "and r_etd='T' ;";
-                            AppLogUtil.warn(PrintSimpleForm.class, sql);
-                        }
-                        databaseConnection.executeUpdate(sql);
+                    mysqlConnect.executeUpdate(sql);
 
-                    }
-                } catch (Exception e) {
-                    AppLogUtil.log(PrintSimpleForm.class, "error", e);
                 }
-
-            }
-            if (!listD.isEmpty()) {
-                try {
-                    for (int i = 0; i < listD.size(); i++) {
-                        String r_plucode = listD.get(i).getR_PluCode();
-                        String r_kic = listD.get(i).getR_Kic();
-                        if (ATFromPrintToKic.equals("PDA")) {
-                            sql = "update balance "
-                                    + "set r_kicprint='P',"
-                                    + "r_pause='Y' "
-                                    + "where r_table='" + tableNo + "' "
-                                    + "and r_kicprint<>'P' "
-                                    + "and r_printOk='Y' "
-                                    + "and r_kic<>'' "
-                                    + "and macno='" + macno + "' "
-                                    + "and trantype = 'PDA'"
-                                    + "and R_Pause='P' "
-                                    + "and r_plucode='" + r_plucode + "' "
-                                    + "and R_kic='" + r_kic + "'"
-                                    + "and r_etd='D' ;";
-                            AppLogUtil.warn(PrintSimpleForm.class, sql);
-                        } else {
-                            sql = "update balance "
-                                    + "set r_kicprint='P',"
-                                    + "r_pause='Y' "
-                                    + "where r_table='" + tableNo + "' "
-                                    + "and r_kicprint<>'P' "
-                                    + "and r_printOk='Y' "
-                                    + "and r_kic<>'' "
-                                    + "and macno='" + macno + "' "
-                                    + "and R_Pause='P' "
-                                    + "and r_plucode='" + r_plucode + "' "
-                                    + "and trantype <> 'PDA'"
-                                    + "and R_kic='" + r_kic + "'"
-                                    + "and r_etd='D' ;";
-                            AppLogUtil.warn(PrintSimpleForm.class, sql);
-                        }
-                        databaseConnection.executeUpdate(sql);
-
-                    }
-                } catch (Exception e) {
-                    AppLogUtil.log(PrintSimpleForm.class, "error", e);
-                }
-
-            }
-            if (!listP.isEmpty()) {
-                try {
-                    for (int i = 0; i < listP.size(); i++) {
-                        String r_plucode = listP.get(i).getR_PluCode();
-                        String r_kic = listP.get(i).getR_Kic();
-                        if (ATFromPrintToKic.equals("PDA")) {
-                            sql = "update balance "
-                                    + "set r_kicprint='P',"
-                                    + "r_pause='Y' "
-                                    + "where r_table='" + tableNo + "' "
-                                    + "and r_kicprint<>'P' "
-                                    + "and r_printOk='Y' "
-                                    + "and r_kic<>'' "
-                                    + "and macno='" + macno + "' "
-                                    + "and trantype = 'PDA'"
-                                    + "and R_Pause='P' "
-                                    + "and r_plucode='" + r_plucode + "' "
-                                    + "and R_kic='" + r_kic + "'"
-                                    + "and r_etd='P' ;";
-                            AppLogUtil.warn(PrintSimpleForm.class, sql);
-                        } else {
-                            sql = "update balance "
-                                    + "set r_kicprint='P',"
-                                    + "r_pause='Y' "
-                                    + "where r_table='" + tableNo + "' "
-                                    + "and r_kicprint<>'P' "
-                                    + "and r_printOk='Y' "
-                                    + "and r_kic<>'' "
-                                    + "and macno='" + macno + "' "
-                                    + "and R_Pause='P' "
-                                    + "and r_plucode='" + r_plucode + "' "
-                                    + "and trantype <> 'PDA'"
-                                    + "and R_kic='" + r_kic + "'"
-                                    + "and r_etd='P' ;";
-                            AppLogUtil.warn(PrintSimpleForm.class, sql);
-                        }
-                        databaseConnection.executeUpdate(sql);
-                    }
-                } catch (Exception e) {
-                    AppLogUtil.log(PrintSimpleForm.class, "error", e);
-                }
-
-            }
-            if (!listW.isEmpty()) {
-                try {
-                    for (int i = 0; i < listW.size(); i++) {
-                        String r_plucode = listP.get(i).getR_PluCode();
-                        String r_kic = listW.get(i).getR_Kic();
-                        if (ATFromPrintToKic.equals("PDA")) {
-                            sql = "update balance "
-                                    + "set r_kicprint='P',"
-                                    + "r_pause='Y' "
-                                    + "where r_table='" + tableNo + "' "
-                                    + "and r_kicprint<>'P' "
-                                    + "and r_printOk='Y' "
-                                    + "and r_kic<>'' "
-                                    + "and macno='" + macno + "' "
-                                    + "and trantype = 'PDA'"
-                                    + "and R_Pause='P' "
-                                    + "and r_plucode='" + r_plucode + "' "
-                                    + "and R_kic='" + r_kic + "'"
-                                    + "and r_etd='W' ;";
-                            AppLogUtil.warn(PrintSimpleForm.class, sql);
-                        } else {
-                            sql = "update balance "
-                                    + "set r_kicprint='P',"
-                                    + "r_pause='Y' "
-                                    + "where r_table='" + tableNo + "' "
-                                    + "and r_kicprint<>'P' "
-                                    + "and r_printOk='Y' "
-                                    + "and r_kic<>'' "
-                                    + "and macno='" + macno + "' "
-                                    + "and R_Pause='P' "
-                                    + "and r_plucode='" + r_plucode + "' "
-                                    + "and trantype <> 'PDA'"
-                                    + "and R_kic='" + r_kic + "'"
-                                    + "and r_etd='W' ;";
-                            AppLogUtil.warn(PrintSimpleForm.class, sql);
-                        }
-                        databaseConnection.executeUpdate(sql);
-                    }
-                } catch (Exception e) {
-                    AppLogUtil.log(PrintSimpleForm.class, "error", e);
-                }
+            } catch (Exception e) {
+                AppLogUtil.log(PrintSimpleForm.class, "error", e);
+            } finally {
+                mysqlConnect.close();
             }
 
-        } catch (Exception e) {
-            AppLogUtil.log(PrintSimpleForm.class, "error", e);
+        }
+        if (!listT.isEmpty()) {
+            try {
+                mysqlConnect.open(this.getClass());
+                for (int i = 0; i < listT.size(); i++) {
+                    String r_plucode = listT.get(i).getR_PluCode();
+                    String r_kic = listT.get(i).getR_Kic();
+                    if (ATFromPrintToKic.equals("PDA")) {
+                        sql = "update balance "
+                                + "set r_kicprint='P',"
+                                + "r_pause='Y' "
+                                + "where r_table='" + tableNo + "' "
+                                + "and r_kicprint<>'P' "
+                                + "and r_printOk='Y' "
+                                + "and r_kic<>'' "
+                                + "and macno='" + macno + "' "
+                                + "and trantype = 'PDA'"
+                                + "and R_Pause='P' "
+                                + "and r_plucode='" + r_plucode + "' "
+                                + "and R_kic='" + r_kic + "'"
+                                + "and r_etd='T' ;";
+                        AppLogUtil.warn(PrintSimpleForm.class, sql);
+                    } else {
+                        sql = "update balance "
+                                + "set r_kicprint='P',"
+                                + "r_pause='Y' "
+                                + "where r_table='" + tableNo + "' "
+                                + "and r_kicprint<>'P' "
+                                + "and r_printOk='Y' "
+                                + "and r_kic<>'' "
+                                + "and macno='" + macno + "' "
+                                + "and R_Pause='P' "
+                                + "and r_plucode='" + r_plucode + "' "
+                                + "and trantype <> 'PDA'"
+                                + "and R_kic='" + r_kic + "'"
+                                + "and r_etd='T' ;";
+                        AppLogUtil.warn(PrintSimpleForm.class, sql);
+                    }
+                    mysqlConnect.executeUpdate(sql);
+                }
+            } catch (Exception e) {
+                AppLogUtil.log(PrintSimpleForm.class, "error", e);
+            } finally {
+                mysqlConnect.close();
+            }
+        }
+        if (!listD.isEmpty()) {
+            try {
+                mysqlConnect.open(this.getClass());
+
+                for (int i = 0; i < listD.size(); i++) {
+                    String r_plucode = listD.get(i).getR_PluCode();
+                    String r_kic = listD.get(i).getR_Kic();
+                    if (ATFromPrintToKic.equals("PDA")) {
+                        sql = "update balance "
+                                + "set r_kicprint='P',"
+                                + "r_pause='Y' "
+                                + "where r_table='" + tableNo + "' "
+                                + "and r_kicprint<>'P' "
+                                + "and r_printOk='Y' "
+                                + "and r_kic<>'' "
+                                + "and macno='" + macno + "' "
+                                + "and trantype = 'PDA'"
+                                + "and R_Pause='P' "
+                                + "and r_plucode='" + r_plucode + "' "
+                                + "and R_kic='" + r_kic + "'"
+                                + "and r_etd='D' ;";
+                        AppLogUtil.warn(PrintSimpleForm.class, sql);
+                    } else {
+                        sql = "update balance "
+                                + "set r_kicprint='P',"
+                                + "r_pause='Y' "
+                                + "where r_table='" + tableNo + "' "
+                                + "and r_kicprint<>'P' "
+                                + "and r_printOk='Y' "
+                                + "and r_kic<>'' "
+                                + "and macno='" + macno + "' "
+                                + "and R_Pause='P' "
+                                + "and r_plucode='" + r_plucode + "' "
+                                + "and trantype <> 'PDA'"
+                                + "and R_kic='" + r_kic + "'"
+                                + "and r_etd='D' ;";
+                        AppLogUtil.warn(PrintSimpleForm.class, sql);
+                    }
+                    mysqlConnect.executeUpdate(sql);
+                }
+            } catch (Exception e) {
+                AppLogUtil.log(PrintSimpleForm.class, "error", e);
+            } finally {
+                mysqlConnect.close();
+            }
+
+        }
+        if (!listP.isEmpty()) {
+            try {
+                mysqlConnect.open(this.getClass());
+                for (int i = 0; i < listP.size(); i++) {
+                    String r_plucode = listP.get(i).getR_PluCode();
+                    String r_kic = listP.get(i).getR_Kic();
+                    if (ATFromPrintToKic.equals("PDA")) {
+                        sql = "update balance "
+                                + "set r_kicprint='P',"
+                                + "r_pause='Y' "
+                                + "where r_table='" + tableNo + "' "
+                                + "and r_kicprint<>'P' "
+                                + "and r_printOk='Y' "
+                                + "and r_kic<>'' "
+                                + "and macno='" + macno + "' "
+                                + "and trantype = 'PDA'"
+                                + "and R_Pause='P' "
+                                + "and r_plucode='" + r_plucode + "' "
+                                + "and R_kic='" + r_kic + "'"
+                                + "and r_etd='P' ;";
+                        AppLogUtil.warn(PrintSimpleForm.class, sql);
+                    } else {
+                        sql = "update balance "
+                                + "set r_kicprint='P',"
+                                + "r_pause='Y' "
+                                + "where r_table='" + tableNo + "' "
+                                + "and r_kicprint<>'P' "
+                                + "and r_printOk='Y' "
+                                + "and r_kic<>'' "
+                                + "and macno='" + macno + "' "
+                                + "and R_Pause='P' "
+                                + "and r_plucode='" + r_plucode + "' "
+                                + "and trantype <> 'PDA'"
+                                + "and R_kic='" + r_kic + "'"
+                                + "and r_etd='P' ;";
+                        AppLogUtil.warn(PrintSimpleForm.class, sql);
+                    }
+                    mysqlConnect.executeUpdate(sql);
+                }
+            } catch (Exception e) {
+                AppLogUtil.log(PrintSimpleForm.class, "error", e);
+            } finally {
+                mysqlConnect.close();
+            }
+
+        }
+        if (!listW.isEmpty()) {
+            try {
+                mysqlConnect.open(this.getClass());
+
+                for (int i = 0; i < listW.size(); i++) {
+                    String r_plucode = listP.get(i).getR_PluCode();
+                    String r_kic = listW.get(i).getR_Kic();
+                    if (ATFromPrintToKic.equals("PDA")) {
+                        sql = "update balance "
+                                + "set r_kicprint='P',"
+                                + "r_pause='Y' "
+                                + "where r_table='" + tableNo + "' "
+                                + "and r_kicprint<>'P' "
+                                + "and r_printOk='Y' "
+                                + "and r_kic<>'' "
+                                + "and macno='" + macno + "' "
+                                + "and trantype = 'PDA'"
+                                + "and R_Pause='P' "
+                                + "and r_plucode='" + r_plucode + "' "
+                                + "and R_kic='" + r_kic + "'"
+                                + "and r_etd='W' ;";
+                        AppLogUtil.warn(PrintSimpleForm.class, sql);
+                    } else {
+                        sql = "update balance "
+                                + "set r_kicprint='P',"
+                                + "r_pause='Y' "
+                                + "where r_table='" + tableNo + "' "
+                                + "and r_kicprint<>'P' "
+                                + "and r_printOk='Y' "
+                                + "and r_kic<>'' "
+                                + "and macno='" + macno + "' "
+                                + "and R_Pause='P' "
+                                + "and r_plucode='" + r_plucode + "' "
+                                + "and trantype <> 'PDA'"
+                                + "and R_kic='" + r_kic + "'"
+                                + "and r_etd='W' ;";
+                        AppLogUtil.warn(PrintSimpleForm.class, sql);
+                    }
+                    mysqlConnect.executeUpdate(sql);
+                }
+            } catch (Exception e) {
+                AppLogUtil.log(PrintSimpleForm.class, "error", e);
+            } finally {
+                mysqlConnect.close();
+            }
         }
 
         //Loop Void
@@ -1586,12 +1595,13 @@ public class PrintSimpleForm {
             }
             try {
                 pd1.printHTMLKitChen(PublicVar.printerDriverKitChenName);
-
             } catch (Exception e) {
                 AppLogUtil.log(PrintSimpleForm.class, "error", e);
             }
+            
             try {
-                String sql = "update balance "
+                mysqlConnect.open(this.getClass());
+                String sql11 = "update balance "
                         + "set r_kicprint='P',"
                         + "r_pause='Y' "
                         + "where r_table='" + tableNo + "' "
@@ -1601,9 +1611,9 @@ public class PrintSimpleForm {
                         + "and r_void<>'V' "
                         + "and macno='" + macno + "' "
                         + "and R_Kic='" + R_Kic + "'";
-                AppLogUtil.warn(PrintSimpleForm.class, sql);
-                databaseConnection.executeUpdate(sql);
-                sql = "update balance "
+                AppLogUtil.warn(PrintSimpleForm.class, sql11);
+                mysqlConnect.executeUpdate(sql11);
+                sql11 = "update balance "
                         + "set r_kicprint='P',"
                         + "r_pause='Y' "
                         + "where r_table='" + tableNo + "' "
@@ -1614,12 +1624,12 @@ public class PrintSimpleForm {
                         + "and macno='" + macno + "' "
                         + "and R_Kic='" + R_Kic + "'"
                         + ";";
-                AppLogUtil.warn(PrintSimpleForm.class, sql);
-                databaseConnection.executeUpdate(sql);
-                mysqlConnect.closeConnection(this.getClass());
-
+                AppLogUtil.warn(PrintSimpleForm.class, sql11);
+                mysqlConnect.executeUpdate(sql11);
             } catch (Exception e) {
                 AppLogUtil.log(PrintSimpleForm.class, "error", e);
+            } finally {
+                mysqlConnect.close();
             }
         }
     }
@@ -2085,9 +2095,9 @@ public class PrintSimpleForm {
             printDriver.printHTMLKitChen(PublicVar.printerDriverKitChenName);
             String sql;
             if (!listE.isEmpty()) {
-                for (int i = 0; i < listE.size(); i++) {
-
-                    try {
+                try {
+                    mysqlConnect.open(this.getClass());
+                    for (int i = 0; i < listE.size(); i++) {
                         String r_index = listE.get(i).getR_Index();
                         String r_plucode = listE.get(i).getR_PluCode();
                         String r_kic = listE.get(i).getR_Kic();
@@ -2123,15 +2133,17 @@ public class PrintSimpleForm {
                                     + "and r_etd='E' ;";
                             AppLogUtil.warn(PrintSimpleForm.class, sql);
                         }
-                        databaseConnection.executeUpdate(sql);
-
-                    } catch (Exception e) {
-                        AppLogUtil.log(PrintSimpleForm.class, "error", e);
+                        mysqlConnect.executeUpdate(sql);
                     }
+                } catch (Exception e) {
+                    AppLogUtil.log(PrintSimpleForm.class, "error", e);
+                } finally {
+                    mysqlConnect.close();
                 }
             }
             if (!listT.isEmpty()) {
                 try {
+                    mysqlConnect.open(this.getClass());
                     for (int i = 0; i < listT.size(); i++) {
                         String r_plucode = listT.get(i).getR_PluCode();
                         String r_kic = listT.get(i).getR_Kic();
@@ -2166,15 +2178,17 @@ public class PrintSimpleForm {
                                     + "and r_etd='T' ;";
                             AppLogUtil.warn(PrintSimpleForm.class, sql);
                         }
-                        databaseConnection.executeUpdate(sql);
+                        mysqlConnect.executeUpdate(sql);
                     }
                 } catch (Exception e) {
                     AppLogUtil.log(PrintSimpleForm.class, "error", e);
+                } finally {
+                mysqlConnect.close();
                 }
-
             }
             if (!listD.isEmpty()) {
                 try {
+                    mysqlConnect.open(this.getClass());
                     for (int i = 0; i < listD.size(); i++) {
                         String r_plucode = listD.get(i).getR_PluCode();
                         String r_kic = listD.get(i).getR_Kic();
@@ -2209,15 +2223,18 @@ public class PrintSimpleForm {
                                     + "and r_etd='D' ;";
                             AppLogUtil.warn(PrintSimpleForm.class, sql);
                         }
-                        databaseConnection.executeUpdate(sql);
+                        mysqlConnect.executeUpdate(sql);
                     }
                 } catch (Exception e) {
                     AppLogUtil.log(PrintSimpleForm.class, "error", e);
+                } finally {
+                    mysqlConnect.close();
                 }
 
             }
             if (!listP.isEmpty()) {
                 try {
+                    mysqlConnect.open(this.getClass());
                     for (int i = 0; i < listP.size(); i++) {
                         String r_plucode = listP.get(i).getR_PluCode();
                         String r_kic = listP.get(i).getR_Kic();
@@ -2252,15 +2269,18 @@ public class PrintSimpleForm {
                                     + "and r_etd='P' ;";
                             AppLogUtil.warn(PrintSimpleForm.class, sql);
                         }
-                        databaseConnection.executeUpdate(sql);
+                        mysqlConnect.executeUpdate(sql);
                     }
                 } catch (Exception e) {
                     AppLogUtil.log(PrintSimpleForm.class, "error", e);
+                } finally {
+                    mysqlConnect.close();
                 }
 
             }
             if (!listW.isEmpty()) {
                 try {
+                    mysqlConnect.open(this.getClass());
                     for (int i = 0; i < listW.size(); i++) {
                         String r_plucode = listP.get(i).getR_PluCode();
                         String r_kic = listW.get(i).getR_Kic();
@@ -2295,10 +2315,12 @@ public class PrintSimpleForm {
                                     + "and r_etd='W' ;";
                             AppLogUtil.warn(PrintSimpleForm.class, sql);
                         }
-                        databaseConnection.executeUpdate(sql);
+                        mysqlConnect.executeUpdate(sql);
                     }
                 } catch (Exception e) {
                     AppLogUtil.log(PrintSimpleForm.class, "error", e);
+                } finally {
+                    mysqlConnect.close();
                 }
             }
 
@@ -2640,6 +2662,7 @@ public class PrintSimpleForm {
                 AppLogUtil.log(PrintSimpleForm.class, "error", e);
             }
             try {
+                mysqlConnect.open(this.getClass());
                 String sql = "update balance "
                         + "set r_kicprint='P',"
                         + "r_pause='Y' "
@@ -2652,7 +2675,7 @@ public class PrintSimpleForm {
                         + "and R_Kic='" + R_Kic + "'";
                 AppLogUtil.warn(PrintSimpleForm.class, sql);
 
-                databaseConnection.executeUpdate(sql);
+                mysqlConnect.executeUpdate(sql);
                 sql = "update balance "
                         + "set r_kicprint='P',"
                         + "r_pause='Y' "
@@ -2666,11 +2689,11 @@ public class PrintSimpleForm {
                         + ";";
                 AppLogUtil.warn(PrintSimpleForm.class, sql);
 
-                databaseConnection.executeUpdate(sql);
-                mysqlConnect.closeConnection(this.getClass());
-
+                mysqlConnect.executeUpdate(sql);
             } catch (Exception e) {
                 AppLogUtil.log(PrintSimpleForm.class, "error", e);
+            } finally {
+                mysqlConnect.close();
             }
         }
     }
@@ -3373,6 +3396,8 @@ public class PrintSimpleForm {
             } catch (Exception e) {
                 AppLogUtil.log(PrintSimpleForm.class, "error", e);
             }
+            
+            mysqlConnect.open(this.getClass());
             String sql = "update balance "
                     + "set r_kicprint='P',"
                     + "r_pause='Y' "
@@ -3383,7 +3408,7 @@ public class PrintSimpleForm {
                     + "and r_void='V' "
                     + "and macno='" + macno + "'";
             AppLogUtil.warn(PrintSimpleForm.class, sql);
-            databaseConnection.executeUpdate(sql);
+            mysqlConnect.executeUpdate(sql);
             mysqlConnect.closeConnection(this.getClass());
         }
     }
