@@ -144,41 +144,39 @@ public class MainSale extends javax.swing.JDialog {
 
     private void addProductCode(KeyEvent evt) {
         //คำสั่ง Enter,ESCAPE
-        if (!isTakeOrder()) {
-            switch (evt.getKeyCode()) {
-                case KeyEvent.VK_ENTER:
-                    pCodeEnter();
-                    break;
-                case KeyEvent.VK_ESCAPE:
-                    break;
-                case KeyEvent.VK_F1:
-                    FindProduct find = new FindProduct(new JFrame(), true);
-                    find.setVisible(true);
-                    if (!find.getPCode().equals("")) {
-                        txtProductCode.setText(txtProductCode.getText() + find.getPCode());
-                    }
-                    break;
-                case KeyEvent.VK_F3:
-                    holdAndKitchenProcess();
-                    break;
-                case KeyEvent.VK_F4:
-                    showCheckBill();
-                    break;
-                case KeyEvent.VK_F6:
-                    showBillCheck();
-                    break;
-                case KeyEvent.VK_F9:
-                    showCustomerInput();
-                    break;
-                case KeyEvent.VK_UP:
-                    selectedTableBalance();
-                    break;
-                case KeyEvent.VK_F11:
-                    showMember();
-                    break;
-                default:
-                    break;
-            }
+        switch (evt.getKeyCode()) {
+            case KeyEvent.VK_ENTER:
+                pCodeEnter();
+                break;
+            case KeyEvent.VK_ESCAPE:
+                break;
+            case KeyEvent.VK_F1:
+                FindProduct find = new FindProduct(new JFrame(), true);
+                find.setVisible(true);
+                if (!find.getPCode().equals("")) {
+                    txtProductCode.setText(txtProductCode.getText() + find.getPCode());
+                }
+                break;
+            case KeyEvent.VK_F3:
+                holdAndKitchenProcess();
+                break;
+            case KeyEvent.VK_F4:
+                showCheckBill();
+                break;
+            case KeyEvent.VK_F6:
+                showBillCheck();
+                break;
+            case KeyEvent.VK_F9:
+                showCustomerInput();
+                break;
+            case KeyEvent.VK_UP:
+                selectedTableBalance();
+                break;
+            case KeyEvent.VK_F11:
+                showMember();
+                break;
+            default:
+                break;
         }
     }
 
