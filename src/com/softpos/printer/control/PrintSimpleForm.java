@@ -612,11 +612,26 @@ public class PrintSimpleForm {
                     + "and R_KicPrint<>'P' "
                     + "and R_Void<>'V' "
                     + "and R_Kic='" + R_Kic + "' "
-                    + "group by R_Void,R_PluCode, R_PName, "
+                    + "group by r_linkindex,R_Void,R_PluCode, R_PName, "
                     + "R_Price, R_ETD,"
                     + "R_Opt1,R_Opt2,R_Opt3,R_Opt4,R_Opt5,R_Opt6,R_Opt7,R_Opt8,R_Opt9,"
                     + "R_ETD,b.cashier,R_EMP,R_Table,R_ETD,R_Kic"
-                    + " order by r_spindex";
+                    + " order by r_index,r_spindex";
+//            String sqlNovoid = "select r_index, r_spindex,r_linkindex,R_Pause,R_Void,R_PluCode, R_PName,"
+//                    + "sum(R_Quan) R_Quan,R_Price, b.Macno,R_Date, R_Time,"
+//                    + "R_Opt1,R_Opt2,R_Opt3,R_Opt4,R_Opt5,R_Opt6,R_Opt7,R_Opt8,R_Opt9,"
+//                    + "R_ETD,b.cashier,R_EMP,R_Table,R_ETD,R_Kic "
+//                    + "from balance b "
+//                    + "where r_table='" + ThaiUtil.Unicode2ASCII(tBean.getTcode()) + "' and r_pause='P' "
+//                    + "and R_PrintOK='Y' "
+//                    + "and R_KicPrint<>'P' "
+//                    + "and R_Void<>'V' "
+//                    + "and R_Kic='" + R_Kic + "' "
+//                    + "group by R_Void,R_PluCode, R_PName, "
+//                    + "R_Price, R_ETD,"
+//                    + "R_Opt1,R_Opt2,R_Opt3,R_Opt4,R_Opt5,R_Opt6,R_Opt7,R_Opt8,R_Opt9,"
+//                    + "R_ETD,b.cashier,R_EMP,R_Table,R_ETD,R_Kic"
+//                    + " order by r_spindex";
             AppLogUtil.warn(PrintSimpleForm.class, sqlNovoid);
             if (ConfigFile.getProperties("businessType").equals("steak")) {
                 sqlNovoid = "select r_index,r_spindex,r_linkindex,R_Void,R_PluCode, R_PName,r_pause,"

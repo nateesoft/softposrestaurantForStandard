@@ -1308,7 +1308,7 @@ public class BillControl {
             mysqlConnect.closeConnection(this.getClass());
         }
 
-        return data;
+        return data; 
     }
 
     public List<TSaleBean> getAllTSaleNovoidSum(String billNo) {

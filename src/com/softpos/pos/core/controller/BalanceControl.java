@@ -2225,7 +2225,7 @@ public class BalanceControl {
     }
 
     public boolean deleteBalanceByRIndexAndRPause(String r_index) {
-        mysqlConnect.open();
+        mysqlConnect.open(this.getClass());
         try {
             String sql = "delete from balance "
                     + "where r_index='" + r_index + "' "
@@ -2240,6 +2240,7 @@ public class BalanceControl {
     }
 
     public void deleteBalanceWhereRIndexAndRPauseIsP(String r_Index) {
+        mysqlConnect.open(this.getClass());
         String sqlDel = "delete from balance "
                 + "where r_index='" + r_Index + "' "
                 + "and r_pause='P'";
