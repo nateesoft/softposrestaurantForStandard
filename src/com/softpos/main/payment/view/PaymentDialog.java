@@ -2188,15 +2188,30 @@ public class PaymentDialog extends javax.swing.JDialog {
 
         //ถ้า posconfig PrintSum=Y พิมพืใบเสร็จเป็นยอดรวม
         if (config.getP_PrintSum().equals("Y")) {
-//            List<BalanceBean> listBean = bc.getAllBalanceSum(tableNo);
-            List<BalanceBean> listBean = bc.getAllBalanceNoVoidSum(tableNo);
-            for (int i = 0; i < listBean.size(); i++) {
-                BalanceBean bean = (BalanceBean) listBean.get(i);
-                if (!"V".equals(bean.getR_Void())) {
-                    model.addRow(new Object[]{
-                        bean.getR_PluCode(), bean.getR_PName(),
-                        dec.format(bean.getR_Quan()), dec.format(bean.getR_Price()), dec.format(bean.getR_Total())
-                    });
+            // แสดงรายการเหมือนหน้า MainSale (แยกบรรทัดตามที่สั่ง เรียงตาม r_index)
+            for (BalanceBean bean : bc.loadTableBalance(tableNo)) {
+                if ("V".equals(bean.getR_Void())) {
+                    continue;
+                }
+                String etd = bean.getR_ETD() == null ? "" : bean.getR_ETD();
+                String pName = (etd + " " + bean.getR_PName()).trim();
+                if (bean.getR_Index() != null && bean.getR_Index().equals(bean.getR_LinkIndex())) {
+                    pName = "<html><b><font color=blue>" + pName + "</font></b></html>";
+                }
+                model.addRow(new Object[]{
+                    bean.getR_PluCode(), pName,
+                    dec.format(bean.getR_Quan()), dec.format(bean.getR_Price()), dec.format(bean.getR_Total())
+                });
+                String[] opts = {bean.getR_Opt1(), bean.getR_Opt2(), bean.getR_Opt3(), bean.getR_Opt4(),
+                    bean.getR_Opt5(), bean.getR_Opt6(), bean.getR_Opt7(), bean.getR_Opt8(), bean.getR_Opt9()};
+                StringBuilder sb = new StringBuilder();
+                for (String o : opts) {
+                    if (o != null && !o.isEmpty()) {
+                        sb.append(sb.length() == 0 ? "  + " : "").append(o).append(",");
+                    }
+                }
+                if (sb.length() > 0) {
+                    model.addRow(new Object[]{"", sb.toString()});
                 }
             }
             if (!tBean.getMemCode().equals("")) {
@@ -2222,7 +2237,8 @@ public class PaymentDialog extends javax.swing.JDialog {
     private void loadOrderItems(BalanceControl bc) {
         orderItems = new java.util.ArrayList<>();
         DecimalFormat qtyFmt = new DecimalFormat("#,##0.##");
-        for (BalanceBean b : bc.getAllBalanceNoVoidSum(tableNo)) {
+        // ใช้ข้อมูลชุดเดียวกับ MainSale (รายการแยกบรรทัด ไม่รวมยอด)
+        for (BalanceBean b : bc.loadTableBalance(tableNo)) {
             if ("V".equals(b.getR_Void())) {
                 continue;
             }
@@ -2232,7 +2248,9 @@ public class PaymentDialog extends javax.swing.JDialog {
             }
             String etd = b.getR_ETD() == null ? "" : b.getR_ETD();
             String name = (etd + " " + b.getR_PName()).trim();
-            orderItems.add(new SaleInfoPanel.Item(name, qtyFmt.format(b.getR_Quan()), dec.format(b.getR_Total())));
+            double quan = b.getR_Quan();
+            String qty = (quan == Math.floor(quan)) ? String.valueOf((int) quan) : qtyFmt.format(quan);
+            orderItems.add(new SaleInfoPanel.Item(name, qty, dec.format(b.getR_Total())));
         }
     }
 
