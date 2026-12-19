@@ -16,8 +16,10 @@ import javax.sound.sampled.Mixer;
  * "queueVoice" (default th). To add a language: add a phrase in {@link #phrase}
  * and optionally drop recorded clips in sounds/&lt;lang&gt;/ (see below).
  *
+ * The order type is spoken first (Dine-In / Take Away / Delivery); connect.ini "queueAnnounceType,false" turns that off.
+ *
  * Order of preference:
- * 1. recorded clips: sounds/&lt;lang&gt;/call.wav + n0..n9.wav (+ end.wav optional)
+ * 1. recorded clips: sounds/&lt;lang&gt;/[etd_E|etd_T|etd_D.wav] + call.wav + n0..n9.wav (+ end.wav optional)
  * 2. OS text-to-speech (Windows SAPI via PowerShell, macOS "say")
  * 3. system beep
  */
@@ -42,17 +44,26 @@ public final class QueueAnnouncer {
     }
 
     public static void announce(int queueNo) {
-        announce(queueNo, null);
+        announce(queueNo, null, null);
     }
 
-    /** Same as {@link #announce(int)}; onDone runs on the announcer thread once all calls have finished (or failed). */
-    public static void announce(int queueNo, Runnable onDone) {
+    /** Whether the order type is spoken before the queue number (default yes). */
+    private static boolean announceType() {
+        return !"false".equalsIgnoreCase(ConfigFile.getProperties("queueAnnounceType"));
+    }
+
+    /**
+     * Calls the queue; etd is the order type code (E dine-in, T take away, D delivery, null/other = not spoken).
+     * onDone runs on the announcer thread once all calls have finished (or failed).
+     */
+    public static void announce(int queueNo, String etd, Runnable onDone) {
         final String lang = language();
+        final String type = announceType() && ("E".equals(etd) || "T".equals(etd) || "D".equals(etd)) ? etd : null;
         EXEC.submit(() -> {
           try {
             for (int i = 0; i < REPEAT; i++) {
                 try {
-                    if (!playClips(lang, queueNo) && !speak(lang, queueNo)) {
+                    if (!playClips(lang, queueNo, type) && !speak(lang, queueNo, type)) {
                         java.awt.Toolkit.getDefaultToolkit().beep();
                         Thread.sleep(700);
                     }
@@ -72,15 +83,32 @@ public final class QueueAnnouncer {
         });
     }
 
-    static String phrase(String lang, int no) {
+    static String phrase(String lang, int no, String etd) {
+        String type = etdWords(lang, etd);
         switch (lang) {
             case "lo":
-                return "ເຊີນ ຄິວ ເລກ " + no;
+                return type + "ເຊີນ ຄິວ ເລກ " + no;
             case "en":
-                return "Queue number " + no + ", please";
+                return type + "Queue number " + no + ", please";
             case "th":
             default:
-                return "ขอเชิญคิวหมายเลข " + no + " ค่ะ";
+                return type + "ขอเชิญคิวหมายเลข " + no + " ค่ะ";
+        }
+    }
+
+    /** Spoken order type with a trailing space, "" when none. */
+    private static String etdWords(String lang, String etd) {
+        if (etd == null) {
+            return "";
+        }
+        switch (lang) {
+            case "lo":
+                return "E".equals(etd) ? "ກິນທີ່ຮ້ານ " : "T".equals(etd) ? "ເອົາກັບບ້ານ " : "ສົ່ງເຖິງເຮືອນ ";
+            case "en":
+                return "E".equals(etd) ? "Dine in. " : "T".equals(etd) ? "Take away. " : "Delivery. ";
+            case "th":
+            default:
+                return "E".equals(etd) ? "ทานที่ร้าน " : "T".equals(etd) ? "สั่งกลับบ้าน " : "เดลิเวอรี่ ";
         }
     }
 
@@ -95,13 +123,19 @@ public final class QueueAnnouncer {
         }
     }
 
-    private static boolean playClips(String lang, int no) throws Exception {
+    private static boolean playClips(String lang, int no, String etd) throws Exception {
         File dir = new File("sounds", lang);
         File call = new File(dir, "call.wav");
         if (!call.isFile()) {
             return false;
         }
         java.util.List<File> files = new java.util.ArrayList<>();
+        if (etd != null) { // order type first; skipped when its clip has not been recorded
+            File type = new File(dir, "etd_" + etd + ".wav");
+            if (type.isFile()) {
+                files.add(type);
+            }
+        }
         files.add(call);
         java.util.List<String> names = clipNames(lang, no);
         if (names == null || !allExist(dir, names)) {
@@ -224,9 +258,9 @@ public final class QueueAnnouncer {
         }
     }
 
-    private static boolean speak(String lang, int no) throws Exception {
+    private static boolean speak(String lang, int no, String etd) throws Exception {
         String os = System.getProperty("os.name", "").toLowerCase();
-        String text = phrase(lang, no);
+        String text = phrase(lang, no, etd);
         ProcessBuilder pb;
         if (os.contains("win")) {
             // text is passed via environment so it is never parsed as script

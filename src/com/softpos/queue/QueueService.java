@@ -35,6 +35,7 @@ public final class QueueService {
             + "queue_from_table VARCHAR(20) NOT NULL DEFAULT '',"
             + "queue_billno VARCHAR(30) NOT NULL DEFAULT '',"
             + "queue_customer VARCHAR(100) NOT NULL DEFAULT '',"
+            + "queue_etd CHAR(1) NOT NULL DEFAULT 'E',"
             + "queue_macno VARCHAR(10) NOT NULL DEFAULT '',"
             + "queue_cashier VARCHAR(30) NOT NULL DEFAULT '',"
             + "queue_prepare_date DATETIME NULL,"
@@ -45,6 +46,22 @@ public final class QueueService {
             + "KEY idx_queue_status (queue_date, queue_status)"
             + ") ENGINE=InnoDB DEFAULT CHARSET=latin1";
 
+    /** Order type, same codes as balance.R_ETD. */
+    public static final String DINE_IN = "E";
+    public static final String TAKE_AWAY = "T";
+    public static final String DELIVERY = "D";
+
+    /** Board label of an order type code (R_ETD); unknown codes count as dine-in. */
+    public static String etdLabel(String etd) {
+        if (TAKE_AWAY.equals(etd)) {
+            return "Take Away";
+        }
+        if (DELIVERY.equals(etd)) {
+            return "Delivery";
+        }
+        return "Dine-In";
+    }
+
     /** One row of the queue board. */
     public static class Entry {
         public final int id;
@@ -52,13 +69,19 @@ public final class QueueService {
         public final String status;
         public final String fromTable;
         public final String customer;
+        public final String etd; // E dine-in, T take away, D delivery
 
-        Entry(int id, int no, String status, String fromTable, String customer) {
+        Entry(int id, int no, String status, String fromTable, String customer, String etd) {
             this.id = id;
             this.no = no;
             this.status = status;
             this.fromTable = fromTable;
             this.customer = customer;
+            this.etd = etd == null || etd.isEmpty() ? DINE_IN : etd;
+        }
+
+        public String etdLabel() {
+            return QueueService.etdLabel(etd);
         }
     }
 
@@ -85,6 +108,13 @@ public final class QueueService {
         mysql.open(QueueService.class);
         try (Statement st = mysql.getConnection().createStatement()) {
             st.executeUpdate(CREATE_SQL);
+            try { // table made before the order type existed
+                st.executeUpdate("ALTER TABLE queue_works ADD COLUMN queue_etd CHAR(1) NOT NULL DEFAULT 'E' AFTER queue_customer");
+            } catch (SQLException e) {
+                if (e.getErrorCode() != 1060) { // 1060 = column already there
+                    throw e;
+                }
+            }
             AppLogUtil.info("QueueService.ensureTable: queue_works ready");
         } catch (SQLException e) {
             AppLogUtil.log(QueueService.class, "error", e);
@@ -99,9 +129,10 @@ public final class QueueService {
      * @return the new queue id, or -1 on failure
      */
     public static int createQueue(String fromTable, String customer) {
+        final String etd = etdOfTable(fromTable);
         String sql = "INSERT INTO queue_works (queue_date, queue_no, queue_createdate, queue_status,"
-                + " queue_from_table, queue_customer, queue_macno, queue_cashier) "
-                + "SELECT CURDATE(), IFNULL(MAX(queue_no),0)+1, NOW(), ?, ?, ?, ?, ? "
+                + " queue_from_table, queue_customer, queue_macno, queue_cashier, queue_etd) "
+                + "SELECT CURDATE(), IFNULL(MAX(queue_no),0)+1, NOW(), ?, ?, ?, ?, ?, ? "
                 + "FROM queue_works WHERE queue_date = CURDATE()";
         for (int attempt = 0; attempt < 5; attempt++) {
             MySQLConnect mysql = new MySQLConnect();
@@ -112,6 +143,7 @@ public final class QueueService {
                 ps.setString(3, ThaiUtil.Unicode2ASCII(customer == null ? "" : customer));
                 ps.setString(4, nz(PublicVar.MACNO));
                 ps.setString(5, nz(PublicVar.CASHIER));
+                ps.setString(6, etd);
                 ps.executeUpdate();
                 try (ResultSet rs = ps.getGeneratedKeys()) {
                     if (rs.next()) {
@@ -129,6 +161,34 @@ public final class QueueService {
             }
         }
         return -1;
+    }
+
+    /**
+     * Order type of the table being paid, from the sale type of its order lines (balance.R_ETD).
+     * A bill mixing types takes the most "outgoing" one: Delivery, then Take Away, else Dine-In.
+     */
+    static String etdOfTable(String tableNo) {
+        boolean take = false;
+        MySQLConnect mysql = new MySQLConnect();
+        mysql.open(QueueService.class);
+        try (PreparedStatement ps = mysql.getConnection().prepareStatement(
+                "SELECT DISTINCT R_ETD FROM balance WHERE R_Table = ? AND IFNULL(R_Void,'') <> 'V'")) {
+            ps.setString(1, tableNo);
+            try (ResultSet rs = ps.executeQuery()) {
+                while (rs.next()) {
+                    String e = rs.getString(1);
+                    if (DELIVERY.equals(e)) {
+                        return DELIVERY;
+                    }
+                    take |= TAKE_AWAY.equals(e);
+                }
+            }
+        } catch (SQLException e) {
+            AppLogUtil.log(QueueService.class, "error", e);
+        } finally {
+            mysql.closeConnection(QueueService.class);
+        }
+        return take ? TAKE_AWAY : DINE_IN;
     }
 
     public static int getQueueNo(int queueId) {
@@ -190,13 +250,13 @@ public final class QueueService {
         MySQLConnect mysql = new MySQLConnect();
         mysql.open(QueueService.class);
         try (PreparedStatement ps = mysql.getConnection().prepareStatement(
-                "SELECT queue_id, queue_no, queue_status, queue_from_table, queue_customer FROM queue_works "
+                "SELECT queue_id, queue_no, queue_status, queue_from_table, queue_customer, queue_etd FROM queue_works "
                 + "WHERE queue_date = CURDATE() AND queue_status IN ('Pending','Prepare','Serve') "
                 + "ORDER BY queue_no");
                 ResultSet rs = ps.executeQuery()) {
             while (rs.next()) {
                 list.add(new Entry(rs.getInt(1), rs.getInt(2), rs.getString(3),
-                        ThaiUtil.ASCII2Unicode(rs.getString(4)), ThaiUtil.ASCII2Unicode(rs.getString(5))));
+                        ThaiUtil.ASCII2Unicode(rs.getString(4)), ThaiUtil.ASCII2Unicode(rs.getString(5)), rs.getString(6)));
             }
         } catch (SQLException e) {
             AppLogUtil.log(QueueService.class, "error", e);

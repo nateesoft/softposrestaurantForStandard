@@ -78,12 +78,12 @@ public final class QueueMonitor {
         try {
             List<QueueService.Entry> list = QueueService.listActive();
             Set<Integer> nowServe = new HashSet<>();
-            List<Integer> fresh = new ArrayList<>();
+            List<QueueService.Entry> fresh = new ArrayList<>();
             for (QueueService.Entry e : list) {
                 if (QueueService.SERVE.equals(e.status)) {
                     nowServe.add(e.id);
                     if (seeded && !knownServe.contains(e.id)) {
-                        fresh.add(e.no);
+                        fresh.add(e);
                     }
                 }
             }
@@ -91,8 +91,8 @@ public final class QueueMonitor {
             knownServe.addAll(nowServe);
             seeded = true;
             snapshot = list;
-            for (int no : fresh) {
-                QueueAnnouncer.announce(no);
+            for (QueueService.Entry e : fresh) {
+                QueueAnnouncer.announce(e.no, e.etd, null);
             }
             SwingUtilities.invokeLater(() -> {
                 for (Runnable r : listeners) {

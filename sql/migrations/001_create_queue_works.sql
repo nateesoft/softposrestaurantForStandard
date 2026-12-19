@@ -12,6 +12,7 @@ CREATE TABLE IF NOT EXISTS queue_works (
   queue_from_table   VARCHAR(20)  NOT NULL DEFAULT '',
   queue_billno       VARCHAR(30)  NOT NULL DEFAULT '',
   queue_customer     VARCHAR(100) NOT NULL DEFAULT '',
+  queue_etd          CHAR(1)      NOT NULL DEFAULT 'E',       -- E Dine-In | T Take Away | D Delivery
   queue_macno        VARCHAR(10)  NOT NULL DEFAULT '',
   queue_cashier      VARCHAR(30)  NOT NULL DEFAULT '',
   queue_prepare_date DATETIME     NULL,

@@ -15,6 +15,7 @@ public class QueueCallPanel extends JPanel {
     private static final Color[] FLASH = {new Color(255, 40, 40), new Color(255, 220, 0)};
 
     private int queueNo;
+    private String etdLabel = "";
     private int tick;
     private final Timer flash = new Timer(400, e -> {
         tick++;
@@ -27,7 +28,13 @@ public class QueueCallPanel extends JPanel {
     }
 
     public void start(int no) {
+        start(no, "");
+    }
+
+    /** etdLabel: order type shown under the number (Dine-In / Take Away / Delivery), "" for none. */
+    public void start(int no, String etdLabel) {
         queueNo = no;
+        this.etdLabel = etdLabel == null ? "" : etdLabel;
         tick = 0;
         flash.start();
         repaint();
@@ -56,8 +63,13 @@ public class QueueCallPanel extends JPanel {
         center(g2, "เชิญรับอาหาร / Ready", w, h * 22 / 100);
 
         g2.setColor(new Color(120, 255, 120));
-        g2.setFont(new Font("Tahoma", Font.BOLD, h * 38 / 100));
-        center(g2, "คิว " + queueNo, w, h * 68 / 100);
+        g2.setFont(new Font("Tahoma", Font.BOLD, h * 34 / 100));
+        center(g2, "คิว " + queueNo, w, h * 62 / 100);
+        if (!etdLabel.isEmpty()) {
+            g2.setColor(new Color(255, 220, 0));
+            g2.setFont(new Font("Tahoma", Font.BOLD, h / 10));
+            center(g2, etdLabel, w, h * 82 / 100);
+        }
         g2.dispose();
     }
 

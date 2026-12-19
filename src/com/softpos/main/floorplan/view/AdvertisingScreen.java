@@ -23,9 +23,9 @@ import javax.swing.JPanel;
  * <li>none - monitor not used</li>
  * <li>ads - ads slideshow only</li>
  * <li>sale - order/payment info while selling, ads when idle</li>
- * <li>queue - queue board full screen (FoodCenter only)</li>
+ * <li>queue - queue board on the left + ads on the right (FoodCenter only)</li>
  * <li>sale+queue - order/payment info on the left + queue board on the right while selling,
- * queue board full screen when idle (FoodCenter only)</li>
+ * queue board on the left + ads on the right when idle (FoodCenter only)</li>
  * </ul>
  * Monitor N is the N-th screen reported by Java; a monitor that is not connected is skipped.
  */
@@ -39,6 +39,7 @@ public class AdvertisingScreen extends JFrame {
     private static final List<AdvertisingScreen> screensOpen = new ArrayList<>();
 
     private final AdvertisingPanel adsPanel;
+    private AdvertisingPanel queueAdsPanel; // ads on the right half of the idle queue card
     private final SaleInfoPanel salePanel;
     private final CardLayout cards = new CardLayout();
     private final boolean showsSale;
@@ -79,7 +80,17 @@ public class AdvertisingScreen extends JFrame {
             container.add(salePanel, CARD_SALE);
         }
         if (queueFullWhenIdle) {
-            container.add(new QueueBoardPanel(false), CARD_QUEUE);
+            // idle queue card: queue board on the left, ads slideshow on the right
+            queueAdsPanel = new AdvertisingPanel();
+            JPanel queueSplit = new JPanel(new GridBagLayout());
+            GridBagConstraints qc = new GridBagConstraints();
+            qc.fill = GridBagConstraints.BOTH;
+            qc.weighty = 1;
+            qc.weightx = 0.5;
+            queueSplit.add(new QueueBoardPanel(true), qc);
+            qc.gridx = 1;
+            queueSplit.add(queueAdsPanel, qc);
+            container.add(queueSplit, CARD_QUEUE);
         }
         container.add(callPanel, CARD_CALL);
         setContentPane(container);
@@ -154,14 +165,14 @@ public class AdvertisingScreen extends JFrame {
      *
      * @return false when no customer monitor is open (nothing was shown; call {@link #hideCall} only if true)
      */
-    public static boolean showCall(int queueNo) {
+    public static boolean showCall(int queueNo, String etdLabel) {
         if (screensOpen.isEmpty()) return false;
         pendingCalls++;
         for (AdvertisingScreen s : screensOpen) {
             if (!CARD_CALL.equals(s.currentCard)) {
                 s.cardBeforeCall = s.currentCard;
             }
-            s.callPanel.start(queueNo);
+            s.callPanel.start(queueNo, etdLabel);
             s.currentCard = CARD_CALL;
             s.cards.show(s.getContentPane(), CARD_CALL);
         }
@@ -188,6 +199,7 @@ public class AdvertisingScreen extends JFrame {
         for (AdvertisingScreen s : screensOpen) {
             s.callPanel.stop();
             s.adsPanel.stopTimers();
+            if (s.queueAdsPanel != null) s.queueAdsPanel.stopTimers();
             s.salePanel.stopTimers();
             s.dispose();
         }

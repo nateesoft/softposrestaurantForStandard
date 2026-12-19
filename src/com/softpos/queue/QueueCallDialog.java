@@ -28,8 +28,8 @@ public final class QueueCallDialog {
         }
 
         // customer monitors (monitor2/3) are in use: show the call there, the cashier screen stays as it is
-        if (com.softpos.main.floorplan.view.AdvertisingScreen.showCall(entry.no)) {
-            QueueAnnouncer.announce(entry.no, () -> SwingUtilities.invokeLater(
+        if (com.softpos.main.floorplan.view.AdvertisingScreen.showCall(entry.no, entry.etdLabel())) {
+            QueueAnnouncer.announce(entry.no, entry.etd, () -> SwingUtilities.invokeLater(
                     com.softpos.main.floorplan.view.AdvertisingScreen::hideCall));
             return;
         }
@@ -41,7 +41,7 @@ public final class QueueCallDialog {
 
         QueueCallPanel root = new QueueCallPanel();
         dlg.setContentPane(root);
-        root.start(entry.no);
+        root.start(entry.no, entry.etdLabel());
 
         Runnable close = () -> {
             root.stop();
@@ -61,7 +61,7 @@ public final class QueueCallDialog {
         dlg.setBounds(b);
 
         // queued behind setVisible(true), so it only runs once the dialog is up
-        SwingUtilities.invokeLater(() -> QueueAnnouncer.announce(entry.no, () -> SwingUtilities.invokeLater(close)));
+        SwingUtilities.invokeLater(() -> QueueAnnouncer.announce(entry.no, entry.etd, () -> SwingUtilities.invokeLater(close)));
         dlg.setVisible(true);
     }
 }

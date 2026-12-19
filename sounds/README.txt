@@ -12,6 +12,15 @@ Most reliable: recorded clips. Create a folder per language and put these WAV fi
   sounds/th/n9.wav     "เก้า"
   sounds/th/end.wav    "ค่ะ"                  (optional, played last)
 
+The order type is spoken before the call, from these optional clips (a missing clip is simply skipped):
+
+  sounds/th/etd_E.wav  "ทานที่ร้าน"   (Dine-In)
+  sounds/th/etd_T.wav  "สั่งกลับบ้าน"  (Take Away)
+  sounds/th/etd_D.wav  "เดลิเวอรี่"    (Delivery)
+
+connect.ini  queueAnnounceType,false  turns the order type off (default: spoken). With the OS voice the
+type is part of the sentence, e.g. "ทานที่ร้าน ขอเชิญคิวหมายเลข 12 ค่ะ".
+
 By default the number is spoken digit by digit: queue 125 = call + n1 + n2 + n5 (+ end).
 
 Thai "read as a quantity" (125 = หนึ่งร้อยยี่สิบห้า): set  queueSpeak,words  in connect.ini and add these clips

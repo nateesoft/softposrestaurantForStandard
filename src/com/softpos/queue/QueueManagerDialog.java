@@ -10,13 +10,13 @@ import javax.swing.*;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * Kitchen/cashier screen to move a queue through Pending -> Prepare -> Serve -> Done.
+ * Kitchen/cashier screen to move a queue through Pending -> Serve -> Done.
  * Moving a queue to Serve makes monitor2 call it out (3 times).
  */
 public class QueueManagerDialog extends JDialog {
 
     private final DefaultTableModel model = new DefaultTableModel(
-            new Object[]{"คิว", "สถานะ", "โต๊ะ", "ลูกค้า"}, 0) {
+            new Object[]{"คิว", "ประเภท", "สถานะ", "โต๊ะ", "ลูกค้า"}, 0) {
         @Override
         public boolean isCellEditable(int r, int c) {
             return false;
@@ -36,7 +36,6 @@ public class QueueManagerDialog extends JDialog {
         add(new JScrollPane(table), BorderLayout.CENTER);
 
         JPanel buttons = new JPanel(new FlowLayout(FlowLayout.CENTER, 8, 8));
-        buttons.add(button("กำลังเตรียม", () -> setStatus(QueueService.PREPARE)));
         buttons.add(button("พร้อมเสิร์ฟ (เรียกคิว)", () -> setStatus(QueueService.SERVE)));
         buttons.add(button("เรียกซ้ำ", this::recall));
         buttons.add(button("รับอาหารแล้ว", () -> setStatus(QueueService.DONE)));
@@ -85,7 +84,7 @@ public class QueueManagerDialog extends JDialog {
     private void recall() {
         QueueService.Entry e = selected();
         if (e != null && QueueService.SERVE.equals(e.status)) {
-            QueueAnnouncer.announce(e.no);
+            QueueAnnouncer.announce(e.no, e.etd, null);
         }
     }
 
@@ -95,7 +94,7 @@ public class QueueManagerDialog extends JDialog {
         rows.addAll(QueueMonitor.getInstance().getSnapshot());
         model.setRowCount(0);
         for (QueueService.Entry e : rows) {
-            model.addRow(new Object[]{e.no, e.status, e.fromTable, e.customer});
+            model.addRow(new Object[]{e.no, e.etdLabel(), e.status, e.fromTable, e.customer});
         }
         if (sel >= 0 && sel < model.getRowCount()) {
             table.setRowSelectionInterval(sel, sel);
