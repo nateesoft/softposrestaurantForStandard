@@ -55,7 +55,9 @@ public class PrinterDriverControl {
     private JEditorPane createRenderedEditor(String text) {
         JEditorPane editor = new JEditorPane();
         editor.setContentType("text/html");
-        editor.setText(text);
+        // Unquoted face=Angsana New is read by Swing as the unknown family "Angsana", whose
+        // fallback has no Thai glyphs on some Java runtimes (Thai prints as boxes)
+        editor.setText(text.replaceAll("face=s?Angsana New", "face=" + fontName));
         editor.setSize(editor.getPreferredSize());
         return editor;
     }
