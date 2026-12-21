@@ -9,12 +9,16 @@ import com.softpos.pos.core.model.OptionSetBean;
 import com.softpos.pos.core.model.SoftMenuSetup;
 import com.softpos.connection.database.MySQLConnect;
 import java.awt.Color;
+import java.awt.FontMetrics;
+import java.awt.Insets;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.text.BreakIterator;
 import java.util.List;
+import java.util.Locale;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -24,6 +28,8 @@ import com.softpos.util.MSG;
 
 // Panel Option ข้อความพิเศษ สำหรับสินค้าแต่ละรายการ
 public class ModalPopup extends javax.swing.JDialog {
+
+    private static final Locale THAI = new Locale("th", "TH");
 
     private String PCode = "";
     private String MenuCode = "";
@@ -263,13 +269,13 @@ public class ModalPopup extends javax.swing.JDialog {
         List<OptionSetBean> listOptions = modalControl.getListOptionSet(PCode);
         int count = 0;
         for (OptionSetBean optionBean : listOptions) {
-            button[count].setText("<html><center>" + optionBean.getOptionName() + "</center></html>");
+            setMenuText(button[count], optionBean.getOptionName());
             button[count].addActionListener(new ActionListener() {
 
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     JButton btn = (JButton) e.getSource();
-                    String ProMain = btn.getText().replace("<html>", "").replace("<center>", "").replace("</center>", "").replace("</html>", "");
+                    String ProMain = btn.getActionCommand();
 
                     updateTempmenusetProduct("", PCode, PName, ProMain, Main);
                     loadProductSideDish();
@@ -375,13 +381,13 @@ public class ModalPopup extends javax.swing.JDialog {
             String PCodeSide = mgrBean.getSd_pcode();
             this.PCodeSet = PCodeSide;
             button[count].setName(mgrBean.getSd_pcode());
-            button[count].setText("<html><center>" + PNameSet + "</center></html>");
+            setMenuText(button[count], PNameSet);
             button[count].addActionListener(new ActionListener() {
 
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     JButton btn = (JButton) e.getSource();
-                    String ProFree = btn.getText().replace("<html>", "").replace("<center>", "").replace("</center>", "").replace("</html>", "");
+                    String ProFree = btn.getActionCommand();
                     updateTempmenusetSideDish("", btn.getName(), ProFree, "", "free");
                     loadProductExtra();
                 }
@@ -478,7 +484,7 @@ public class ModalPopup extends javax.swing.JDialog {
             this.PCode = pcode;
             String pname = mgrBean.getEx_pdesc();
             this.PName = pname;
-            button[count].setText("<html><center>" + pname + "</center></html>");
+            setMenuText(button[count], pname);
             button[count].setName(mgrBean.getEx_pcode());
             button[count].addActionListener(new ActionListener() {
 
@@ -486,7 +492,7 @@ public class ModalPopup extends javax.swing.JDialog {
                 public void actionPerformed(ActionEvent e) {
                     JButton btn = (JButton) e.getSource();
                     String btnPCode = btn.getName();
-                    String PDesc = btn.getText().replace("<html>", "").replace("<center>", "").replace("</center>", "").replace("</html>", "");
+                    String PDesc = btn.getActionCommand();
                     if (showPopupOption(btnPCode)) {
                         updateTempmenusetExtra("", btnPCode, PDesc, "", "extra");
                         loadProductExtraOption(btnPCode);
@@ -496,6 +502,7 @@ public class ModalPopup extends javax.swing.JDialog {
                             dispose();
                         } else {
                             btn.setIcon(new ImageIcon(getClass().getResource("/images/button_ok.png")));
+                            setMenuText(btn, btn.getActionCommand()); // the icon takes text width
                             jButton25.setText("ยืนยัน (OK)");
                         }
                     }
@@ -590,13 +597,13 @@ public class ModalPopup extends javax.swing.JDialog {
             this.PNameSet = PNameEx;
             String PCodeEx = optionBean.getPcode();
             this.PCodeSet = PCodeEx;
-            button[count].setText("<html><center>" + POpName + "</center></html>");
+            setMenuText(button[count], POpName);
             button[count].addActionListener(new ActionListener() {
 
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     JButton btn1 = (JButton) e.getSource();
-                    String Extra = btn1.getText().replace("<html>", "").replace("<center>", "").replace("</center>", "").replace("</html>", "");
+                    String Extra = btn1.getActionCommand();
                     updateTempmenusetExtraOption(PCodeSet, Extra);
                     dispose();
                 }
@@ -737,13 +744,13 @@ public class ModalPopup extends javax.swing.JDialog {
                 break;
             }
             button[count].setName(softMenuBean.getPCode());
-            button[count].setText("<html><center>" + softMenuBean.getMenuShowText() + "</center></html>");
+            setMenuText(button[count], softMenuBean.getMenuShowText());
             button[count].addActionListener(new ActionListener() {
 
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     JButton btn = (JButton) e.getSource();
-                    String ProMain = btn.getText().replace("<html>", "").replace("<center>", "").replace("</center>", "").replace("</html>", "");
+                    String ProMain = btn.getActionCommand();
                     String PCode = btn.getName();
 
                     updateTempmenusetProduct("", PCode, ProMain, "qty");
@@ -788,5 +795,54 @@ public class ModalPopup extends javax.swing.JDialog {
         }
 
         return show;
+    }
+
+    /**
+     * Shows a menu name on a button, on more lines when it is too wide. The name itself is kept
+     * as the action command, for the listeners.
+     */
+    private static void setMenuText(JButton button, String name) {
+        String text = String.valueOf(name);
+        button.setActionCommand(text);
+        button.setMargin(new Insets(2, 2, 2, 2));
+
+        Insets in = button.getInsets();
+        int width = button.getWidth() - in.left - in.right - 4;
+        if (button.getIcon() != null) {
+            width -= button.getIcon().getIconWidth() + button.getIconTextGap();
+        }
+        FontMetrics fm = button.getFontMetrics(button.getFont());
+
+        StringBuilder html = new StringBuilder("<html><center>");
+        String line = "";
+        BreakIterator words = BreakIterator.getLineInstance(THAI);
+        words.setText(text);
+        for (int start = words.first(), end = words.next(); end != BreakIterator.DONE; start = end, end = words.next()) {
+            String word = text.substring(start, end);
+            if (fm.stringWidth((line + word).trim()) <= width) {
+                line += word;
+                continue;
+            }
+            if (!line.trim().isEmpty()) {
+                html.append(escapeHtml(line.trim())).append("<br>");
+            }
+            line = "";
+            // a single word wider than the button is split between characters (with their marks)
+            BreakIterator chars = BreakIterator.getCharacterInstance(THAI);
+            chars.setText(word);
+            for (int from = chars.first(), to = chars.next(); to != BreakIterator.DONE; from = to, to = chars.next()) {
+                String c = word.substring(from, to);
+                if (!line.isEmpty() && fm.stringWidth((line + c).trim()) > width) {
+                    html.append(escapeHtml(line.trim())).append("<br>");
+                    line = "";
+                }
+                line += c;
+            }
+        }
+        button.setText(html.append(escapeHtml(line.trim())).append("</center></html>").toString());
+    }
+
+    private static String escapeHtml(String s) {
+        return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 }

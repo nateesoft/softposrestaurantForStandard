@@ -18,6 +18,8 @@ public class QueueBoardPanel extends JPanel {
         new Color(255, 190, 40), new Color(60, 200, 110)
     };
     private static final int READY = 1;
+    private static final int COLUMNS = 6;
+    private static final int LINES = 2;
 
     private final boolean compact;
     /** Where each queue number was drawn last, for clicks. */
@@ -108,26 +110,23 @@ public class QueueBoardPanel extends JPanel {
         int top = y + (compact ? 38 : 62);
         int availH = h - (top - y) - 8;
         int availW = w - 24;
-        int chipH = Math.max(24, Math.min(compact ? 84 : 130, availH));
+        // fixed grid of large chips, so the numbers can be read from a distance
+        int gap = compact ? 8 : 10;
+        int chipW = Math.max(1, (availW - (COLUMNS - 1) * gap) / COLUMNS);
+        int chipH = Math.max(1, (availH - (LINES - 1) * gap) / LINES);
         // number on top, order type (Dine-In / Take Away / Delivery) in small letters under it
-        int fontSize = Math.max(14, (int) (chipH * 0.46));
-        int tagSize = Math.max(10, (int) (chipH * 0.20));
-        Font numFont = new Font("Tahoma", Font.BOLD, fontSize);
-        Font tagFont = new Font("Tahoma", Font.BOLD, tagSize);
+        Font numFont = fitFont(g2, "000", chipW - 8, Math.max(14, (int) (chipH * 0.72)));
+        Font tagFont = fitFont(g2, "TAKE AWAY", chipW - 8, Math.max(10, (int) (chipH * 0.18)));
         FontMetrics fm = g2.getFontMetrics(numFont);
         FontMetrics tfm = g2.getFontMetrics(tagFont);
-        int gap = 10;
-        int chipW = Math.max(Math.max(fm.stringWidth("0000") + 24, chipH), tfm.stringWidth("TAKE AWAY") + 20);
 
-        // shrink to fit in as many lines as the row allows; beyond that show "+n"
-        int perLine = Math.max(1, (availW + gap) / (chipW + gap));
-        int maxLines = Math.max(1, (availH + gap) / (chipH + gap));
-        int capacity = perLine * maxLines;
+        // beyond the grid the last chip shows "+n"
+        int capacity = COLUMNS * LINES;
         List<QueueService.Entry> shown = nos;
         int hidden = 0;
         if (nos.size() > capacity) {
             // keep the oldest numbers visible (oldest first), summarise the rest
-            shown = nos.subList(0, Math.max(0, capacity - 1));
+            shown = nos.subList(0, capacity - 1);
             hidden = nos.size() - shown.size();
         }
         int cx = x + 12;
@@ -144,10 +143,8 @@ public class QueueBoardPanel extends JPanel {
             } else {
                 break;
             }
-            if (cx + chipW > x + w) {
-                cx = x + 12;
-                cy += chipH + gap;
-            }
+            cx = x + 12 + (i % COLUMNS) * (chipW + gap);
+            cy = top + (i / COLUMNS) * (chipH + gap);
             if (i < shown.size()) {
                 hitBoxes.add(new Rectangle(cx, cy, chipW, chipH));
                 hitEntries.add(shown.get(i));
@@ -165,7 +162,16 @@ public class QueueBoardPanel extends JPanel {
                 g2.setFont(tagFont);
                 g2.drawString(tag, cx + (chipW - tfm.stringWidth(tag)) / 2, cy + chipH - Math.max(4, chipH / 12));
             }
-            cx += chipW + gap;
         }
+    }
+
+    /** The largest bold font up to maxSize in which sample is no wider than width. */
+    private static Font fitFont(Graphics2D g2, String sample, int width, int maxSize) {
+        Font font = new Font("Tahoma", Font.BOLD, maxSize);
+        int textW = g2.getFontMetrics(font).stringWidth(sample);
+        if (textW <= width) {
+            return font;
+        }
+        return font.deriveFont((float) Math.max(8, maxSize * Math.max(0, width) / textW));
     }
 }
