@@ -60,7 +60,7 @@ public class AdsFxPlayer extends JFXPanel implements AdsFxApi {
                     onError.run();
                 });
                 MediaView view = new MediaView(p);
-                view.setPreserveRatio(true);
+                view.setPreserveRatio(false); // stretch over the whole ads area, no black bars
                 view.fitWidthProperty().bind(root.widthProperty());
                 view.fitHeightProperty().bind(root.heightProperty());
                 root.getChildren().setAll(view);
