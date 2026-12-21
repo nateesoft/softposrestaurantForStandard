@@ -18,7 +18,7 @@ public class QueueBoardPanel extends JPanel {
         new Color(255, 190, 40), new Color(60, 200, 110)
     };
     private static final int READY = 1;
-    private static final int COLUMNS = 6;
+    private static final int COLUMNS = 3;
     private static final int LINES = 2;
 
     private final boolean compact;
