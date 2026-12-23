@@ -95,8 +95,16 @@ public class AdvertisingScreen extends JFrame {
         container.add(callPanel, CARD_CALL);
         setContentPane(container);
 
-        setBounds(gc.getBounds());
-        setExtendedState(JFrame.MAXIMIZED_BOTH);
+        Rectangle bounds = gc.getBounds();
+        if (System.getProperty("os.name").startsWith("Mac")) {
+            // macOS draws its menu bar (and Dock) over the window, so stay inside the free area
+            Insets in = Toolkit.getDefaultToolkit().getScreenInsets(gc);
+            setBounds(bounds.x + in.left, bounds.y + in.top,
+                    bounds.width - in.left - in.right, bounds.height - in.top - in.bottom);
+        } else {
+            setBounds(bounds);
+            setExtendedState(JFrame.MAXIMIZED_BOTH);
+        }
     }
 
     /** Switches card; while a queue call is on screen the new card is only remembered and shown after the call. */

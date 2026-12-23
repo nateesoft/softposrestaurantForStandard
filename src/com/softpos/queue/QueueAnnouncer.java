@@ -35,6 +35,12 @@ public final class QueueAnnouncer {
     });
 
     private static boolean warned = false;
+    private static volatile int lastCalledNo = 0;
+
+    /** The queue number called most recently by this program (0 = none yet). */
+    static int lastCalledNo() {
+        return lastCalledNo;
+    }
 
     private QueueAnnouncer() {
     }
@@ -68,6 +74,7 @@ public final class QueueAnnouncer {
      * onDone runs on the announcer thread once all calls have finished (or failed).
      */
     public static void announce(int queueNo, String etd, Runnable onDone) {
+        lastCalledNo = queueNo; // every call and re-call comes through here
         final String lang = language();
         final String type = announceType() && ("E".equals(etd) || "T".equals(etd) || "D".equals(etd)) ? etd : null;
         final int repeat = repeatCount();
