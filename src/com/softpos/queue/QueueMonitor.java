@@ -13,7 +13,7 @@ import javax.swing.SwingUtilities;
 
 /**
  * Polls queue_works on a background thread and notifies the monitor2 boards.
- * A queue that newly reaches "Serve" is announced by voice (3 times).
+ * A queue that newly reaches "Serve" is announced by voice (twice).
  */
 public final class QueueMonitor {
 
