@@ -177,7 +177,7 @@ public class QueueBoardPanel extends JPanel {
         }
         int cx = x + 12;
         int cy = top;
-        Color fill = r == READY ? c : new Color(0xBBDEFB);
+        Color fill = r == READY ? c : new Color(0xFFCDD2);
         for (int i = 0; i <= shown.size(); i++) {
             String text;
             String tag = null;
