@@ -104,15 +104,24 @@ public class QueueBoardPanel extends JPanel {
         g2.setStroke(new BasicStroke(r == READY ? 4f : 2f));
         g2.drawRoundRect(x, y, w, h, 24, 24);
 
-        g2.setFont(new Font("Tahoma", Font.BOLD, compact ? 18 : 30));
-        g2.drawString(TITLES[r], x + 16, y + (compact ? 28 : 46));
-
-        int top = y + (compact ? 38 : 62);
-        int availH = h - (top - y) - 8;
-        int availW = w - 24;
         // fixed grid of large chips, so the numbers can be read from a distance
         int gap = compact ? 8 : 10;
+        int availW = w - 24;
         int chipW = Math.max(1, (availW - (COLUMNS - 1) * gap) / COLUMNS);
+
+        // the row title is as large as the queue numbers: share the height between it and the grid
+        // (a title line is about 1.25 x its font size, a number is 0.72 x its chip)
+        int estChipH = (int) ((h - 16 - (LINES - 1) * gap) / (LINES + 0.72 * 1.25));
+        Font titleFont = fitFont(g2, "000", chipW - 8, Math.max(14, (int) (estChipH * 0.72)));
+        for (String t : TITLES) { // both rows the same size, and never wider than the row
+            titleFont = fitFont(g2, t, w - 32, titleFont.getSize());
+        }
+        g2.setFont(titleFont);
+        FontMetrics hfm = g2.getFontMetrics();
+        g2.drawString(TITLES[r], x + 16, y + 4 + hfm.getAscent());
+
+        int top = y + 8 + hfm.getAscent() + hfm.getDescent();
+        int availH = h - (top - y) - 8;
         int chipH = Math.max(1, (availH - (LINES - 1) * gap) / LINES);
         // number on top, order type (Dine-In / Take Away / Delivery) in small letters under it
         Font numFont = fitFont(g2, "000", chipW - 8, Math.max(14, (int) (chipH * 0.72)));
