@@ -4,7 +4,6 @@ import com.softpos.pos.core.controller.AppContext;
 import com.softpos.pos.core.controller.BalanceControl;
 import com.softpos.pos.core.controller.TableFileControl;
 import com.softpos.constants.PublicVar;
-import com.softpos.util.ThaiUtil;
 import com.softpos.pos.core.model.BalanceBean;
 import java.awt.Color;
 import java.awt.Rectangle;

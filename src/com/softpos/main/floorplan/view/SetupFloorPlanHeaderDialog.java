@@ -2,7 +2,6 @@ package com.softpos.main.floorplan.view;
 
 import com.softpos.pos.core.controller.AppContext;
 import com.softpos.pos.core.controller.PosControl;
-import com.softpos.util.ThaiUtil;
 import com.softpos.pos.core.model.CompanyBean;
 import java.awt.event.KeyEvent;
 import com.softpos.util.component.KeyBoardDialog;
