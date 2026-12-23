@@ -33,14 +33,14 @@ Thai "read as a quantity" (125 = หนึ่งร้อยยี่สิบ�
   sounds/th/thousand.wav  "พัน"      (only if the queue can reach 1000)
 
   15 = ten + n5     21 = yi + ten + et     125 = n1 + hundred + yi + ten + n5
-The whole call is repeated 3 times. A new language = a new folder (sounds/lo, sounds/en ...)
+The whole call is repeated 2 times (connect.ini "queueRepeat,2", 1-10). A new language = a new folder (sounds/lo, sounds/en ...)
 and queueVoice,<folder name> in connect.ini.
 
 Recording tips: WAV (PCM, 16-bit, 44.1/48 kHz), no silence at the start/end of each clip,
 similar volume for all clips, keep the folder next to connect.ini (the program's working folder).
 
 If the clips are missing the program tries the OS voice (Windows needs an installed voice for the
-language, e.g. th-TH; macOS uses "say"). If there is no such voice it plays a beep 3 times and writes a
+language, e.g. th-TH; macOS uses "say"). If there is no such voice it plays a beep once per call and writes a
 warning to logs. To see which voices Windows has, run in PowerShell:
 
   Add-Type -AssemblyName System.Speech

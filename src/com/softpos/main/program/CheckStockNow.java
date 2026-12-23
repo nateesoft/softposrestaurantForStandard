@@ -2,7 +2,6 @@ package com.softpos.main.program;
 
 import com.softpos.pos.core.controller.AppContext;
 import com.softpos.pos.core.controller.StockControl;
-import com.softpos.util.ThaiUtil;
 import java.awt.Font;
 import java.awt.event.KeyEvent;
 import java.util.List;

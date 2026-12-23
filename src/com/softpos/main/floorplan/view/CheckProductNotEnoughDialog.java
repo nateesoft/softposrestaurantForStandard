@@ -3,7 +3,6 @@ package com.softpos.main.floorplan.view;
 import com.softpos.main.pos.view.FindProduct;
 import com.softpos.pos.core.controller.AppContext;
 import com.softpos.pos.core.controller.StockControl;
-import com.softpos.util.ThaiUtil;
 import java.awt.GraphicsEnvironment;
 import java.awt.event.KeyEvent;
 import java.util.List;

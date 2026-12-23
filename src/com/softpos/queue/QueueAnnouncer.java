@@ -12,7 +12,7 @@ import javax.sound.sampled.LineEvent;
 import javax.sound.sampled.Mixer;
 
 /**
- * Calls a queue number out loud, 3 times. Language comes from connect.ini
+ * Calls a queue number out loud, {@link #repeatCount} times. Language comes from connect.ini
  * "queueVoice" (default th). To add a language: add a phrase in {@link #phrase}
  * and optionally drop recorded clips in sounds/&lt;lang&gt;/ (see below).
  *
@@ -25,7 +25,8 @@ import javax.sound.sampled.Mixer;
  */
 public final class QueueAnnouncer {
 
-    public static final int REPEAT = 3;
+    private static final int DEFAULT_REPEAT = 2;
+    private static final int MAX_REPEAT = 10;
 
     private static final ExecutorService EXEC = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "queue-announcer");
@@ -47,6 +48,16 @@ public final class QueueAnnouncer {
         announce(queueNo, null, null);
     }
 
+    /** How many times a queue is called: connect.ini "queueRepeat" (1-10, default 2). */
+    static int repeatCount() {
+        try {
+            int n = Integer.parseInt(ConfigFile.getProperties("queueRepeat"));
+            return Math.max(1, Math.min(MAX_REPEAT, n));
+        } catch (NumberFormatException e) {
+            return DEFAULT_REPEAT;
+        }
+    }
+
     /** Whether the order type is spoken before the queue number (default yes). */
     private static boolean announceType() {
         return !"false".equalsIgnoreCase(ConfigFile.getProperties("queueAnnounceType"));
@@ -59,9 +70,10 @@ public final class QueueAnnouncer {
     public static void announce(int queueNo, String etd, Runnable onDone) {
         final String lang = language();
         final String type = announceType() && ("E".equals(etd) || "T".equals(etd) || "D".equals(etd)) ? etd : null;
+        final int repeat = repeatCount();
         EXEC.submit(() -> {
           try {
-            for (int i = 0; i < REPEAT; i++) {
+            for (int i = 0; i < repeat; i++) {
                 try {
                     if (!playClips(lang, queueNo, type) && !speak(lang, queueNo, type)) {
                         java.awt.Toolkit.getDefaultToolkit().beep();

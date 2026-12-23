@@ -5,7 +5,6 @@ import com.softpos.pos.core.controller.ButtonCustom;
 import com.softpos.pos.core.controller.MgrButtonControl;
 import com.softpos.pos.core.model.MenuMGR;
 import com.softpos.main.program.ShowAllProductDialog;
-import com.softpos.util.ThaiUtil;
 import java.awt.Color;
 import java.awt.Font;
 import java.awt.GraphicsEnvironment;

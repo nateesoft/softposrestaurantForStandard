@@ -11,7 +11,7 @@ import javax.swing.table.DefaultTableModel;
 
 /**
  * Kitchen/cashier screen to move a queue through Pending -> Serve -> Done.
- * Moving a queue to Serve makes monitor2 call it out (3 times).
+ * Moving a queue to Serve makes monitor2 call it out (twice).
  */
 public class QueueManagerDialog extends JDialog {
 
