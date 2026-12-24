@@ -766,7 +766,8 @@ public class PromotionControl {
      * Type 3: every PSum1 items with the same price, any product code, get
      * PDiscFree1 baht off; no limit per bill.
      *
-     * Type 4: any PSale41 items, any product code and price, make the PFree41
+     * Type 4: buy PSale41 get PFree41, i.e. any PSale41 + PFree41 items, any
+     * product code and price, make the PFree41
      * cheapest of them free; only once per bill.
      */
     private void applyMixPromotion(String table, ProtabBean protab, String macNo) throws SQLException {
@@ -829,8 +830,8 @@ public class PromotionControl {
             for (double q : quans) {
                 total += q;
             }
-            int need = protab.getPSale41();
-            double free = need > 0 && total >= need ? protab.getPFree41() : 0;
+            int need = protab.getPSale41() + protab.getPFree41();
+            double free = protab.getPSale41() > 0 && total >= need ? protab.getPFree41() : 0;
             for (int i = 0; i < indexes.size(); i++) {
                 usedQuan[i] = Math.min(quans.get(i), free);
                 amount[i] = prices.get(i) * usedQuan[i];
