@@ -1,5 +1,8 @@
 package com.softpos.pos.core.controller;
 
+import java.util.ArrayList;
+import java.util.Set;
+import java.util.HashSet;
 import com.softpos.pos.core.model.TempPromotion;
 import com.softpos.util.ThaiUtil;
 import com.softpos.pos.core.model.POSConfigSetup;
@@ -263,6 +266,7 @@ public class PromotionControl {
         double R_Quan = 0.00;
 
         mysqlConnect.open(this.getClass());
+        Set<String> mixDone = new HashSet<>();
 
         for (int i = 0; i <= dataBean.size() - 1; i++) {
             BalanceBean balance = (BalanceBean) dataBean.get(i);
@@ -453,248 +457,13 @@ public class PromotionControl {
                                 }
                                 break;
                             } //END TYPE 2
-                            case Promotion.PROMOTION_TYPE_3: {
-                                // GET FROM Database
-                                String sqlCheck = "select sum(R_Quan) R_Quan, sum(R_Total) R_Total "
-                                        + "from balance "
-                                        + "where R_Table='" + balance.getR_Table() + "' "
-                                        + "and R_PrCode='" + protab1.getProCode() + "' "
-                                        + "and R_QuanCandisc>'0' "
-                                        + "and R_PRType='-P'"
-                                        + "and R_Void <> 'V' limit " + protab1.getPSum1();
-                                ResultSet rs;
-                                double Sum_Total_Qty;
-                                double Sum_Total_Price;
-                                int round;
-                                try (Statement stmt = mysqlConnect.getConnection().createStatement()) {
-                                    rs = stmt.executeQuery(sqlCheck);
-                                    Sum_Total_Qty = 0;
-                                    Sum_Total_Price = 0;
-                                    round = 0;
-                                    if (rs.next()) {
-                                        Sum_Total_Qty = rs.getDouble("R_Quan");
-                                        Sum_Total_Price = rs.getInt("R_Total");
-                                        round = rs.getInt("R_Quan");
-                                        TAmount = Sum_Total_Price;
-                                    }
-                                    rs.close();
-                                }
-                                // COMPUTER Function
-                                int Pro_Disc = protab1.getPSum1();//ซื้อครบจำนวนนี้สามารถให้ส่วนลดได้ ( เช่น ซื้อ 3 รายการลด 20 บาท เป็นต้น)
-                                double disc_amt = protab1.getPDiscFree1();//จำนวนเงินที่ลด เช่น 20.00 บาท
-                                if (Pro_Disc == 0) {
-                                    Pro_Disc = 1;
-                                }
-                                double Item_disc = Sum_Total_Qty / Pro_Disc;//จำนวนที่ให้ส่วนลด เช่น ยอดซื้อทั้งหมด 6 รายการ แต่ซื้อ 3 ลด 20 บาท = 6
-                                if (Item_disc <= 0) {
-                                    Item_disc = 1;
-                                }
-                                double Total_Disc_Amt = disc_amt * Item_disc;//สรุปยอดทั้งหมดที่ลด เช่น ซื้อ 6 รายการ ยอดที่ลดคือ (20*(6/3)) = 40 บาท
-                                if (round >= Pro_Disc) {
-                                    round = round / Pro_Disc;
-                                }
-                                if (Sum_Total_Qty >= Pro_Disc) {
-
-                                    ProDiscAmt = Total_Disc_Amt;
-
-                                    double Pr_Quan;
-
-                                    //คำนวณหาถัวเฉลี่ย
-                                    BigDecimal aSum_Total_Price = new BigDecimal(Sum_Total_Price);
-                                    BigDecimal aTotal_Disc_Amt = new BigDecimal(Total_Disc_Amt * 100);
-
-                                    //R_PrDisc = ส่วนลด/ยอดเงินที่ซื้อทุกรายการ*100
-                                    BigDecimal R_PrDisc = aTotal_Disc_Amt.divide(aSum_Total_Price, 6, 6);//ทศนิยม 6 ตำแหน่ง
-                                    double R_PrDisc_Total = R_PrDisc.doubleValue();
-
-                                    for (int j = round; j > 0; j--) {
-                                        // Get data from database again
-                                        sqlCheck = "select * from balance "
-                                                + "where R_Table='" + balance.getR_Table() + "' "
-                                                + "and R_PrCode='" + protab1.getProCode() + "' "
-                                                + "and R_Void <> 'V' "
-                                                + "and R_QuanCanDisc>'0' "
-                                                + "order by R_Index";
-                                        try (Statement stmt2 = mysqlConnect.getConnection().createStatement()) {
-                                            rs = stmt2.executeQuery(sqlCheck);
-                                            
-                                            int Customer_Buy_Quantity = 0;
-                                            int countLoop = 0;
-                                            while (rs.next()) {
-                                                countLoop++;
-                                                double QuanCanDisc = rs.getDouble("R_Quan");
-                                                double Temp_QuanCanDisc = QuanCanDisc;
-                                                double R_Total = rs.getDouble("R_Total");
-                                                Customer_Buy_Quantity += rs.getDouble("R_Quan");
-                                                
-                                                if (Customer_Buy_Quantity > Pro_Disc) {
-                                                    Pr_Quan = (QuanCanDisc - (Customer_Buy_Quantity - Pro_Disc));
-                                                } else {
-                                                    Pr_Quan = QuanCanDisc;
-                                                }
-                                                
-                                                //R_PrAmt = (R_PrDisc*R_Total)/100
-                                                R_PrAmt = R_PrDisc_Total * R_Total / 100;
-                                                if (R_PrAmt <= 0) {
-                                                    R_PrDisc_Total = 0;
-                                                    R_PrAmt = 0;
-                                                    Pr_Quan = 0;
-                                                }
-                                                
-                                                String R_Index = rs.getString("R_Index");
-                                                String R_PluCode = rs.getString("R_PluCode");
-                                                String R_Table = rs.getString("R_Table");
-                                                double R_Price = Double.parseDouble(rs.getString("R_Price"));
-                                                String R_PrCode = rs.getString("R_PrCode");
-                                                String MacNo = rs.getString("Macno");
-                                                sqlUpdatePro = "update balance set "
-                                                        + "R_PrDisc='" + R_PrDisc_Total + "',"
-                                                        + "R_PrQuan='" + Pr_Quan + "',"
-                                                        + "R_PrBath='0',"
-                                                        + "R_PrChkType='" + protab1.getPType() + "',"
-                                                        + "R_QuanCanDisc='" + 0 + "',"
-                                                        + "R_PrAmt='" + R_PrAmt + "' "
-                                                        + "where R_Table='" + R_Table + "' "
-                                                        + "and R_Index='" + R_Index + "' "
-                                                        + "and R_PrType='-P' "
-                                                        + "and R_PrCode='" + rs.getString("R_PrCode") + "' "
-                                                        + "and R_Void <> 'V' ";
-                                                try (Statement stmt3 = mysqlConnect.getConnection().createStatement()) {
-                                                    stmt3.executeUpdate(sqlUpdatePro);
-                                                }
-                                                
-                                                TPromotion3 bean = new TPromotion3();
-                                                bean.setR_Index(R_Index);
-                                                bean.setTCode(R_Table);
-                                                bean.setPCode(R_PluCode);
-                                                bean.setProCode(R_PrCode);
-                                                bean.setPQuan(Pr_Quan);
-                                                bean.setPPrice(R_Price);
-                                                bean.setMacNo(MacNo);
-                                                
-                                                saveTPromotion3(bean);
-                                            }
-                                            rs.close();
-                                        }
-                                    }
+                            case Promotion.PROMOTION_TYPE_3:
+                            case Promotion.PROMOTION_TYPE_4:
+                                // mixed products: calculated once per promotion, not once per product
+                                if (mixDone.add(protab1.getProCode())) {
+                                    applyMixPromotion(table, protab1, balance.getMacno());
                                 }
                                 break;
-                            } //END TYPE 3
-                            case Promotion.PROMOTION_TYPE_4: {
-                                // GET FROM Database
-                                String sqlCheck = "select sum(R_Quan) R_Quan, min(R_Price) Min_Price, sum(R_Total) R_Total "
-                                        + "from balance "
-                                        + "where R_Table='" + balance.getR_Table() + "' "
-                                        + "and R_Void <> 'V' ";
-                                ResultSet rs;
-                                int Total_Qty;
-                                double Min_Price;
-                                try (Statement stmt = mysqlConnect.getConnection().createStatement()) {
-                                    rs = stmt.executeQuery(sqlCheck);
-                                    Total_Qty = 0;
-                                    Min_Price = 0;
-                                    double R_Total;
-                                    if (rs.next()) {
-                                        Total_Qty = rs.getInt("R_Quan");
-                                        Min_Price = rs.getDouble("Min_Price");
-                                        R_Total = rs.getDouble("R_Total");
-                                        
-                                        TAmount = R_Total;
-                                    }   rs.close();
-                                }
-                                // COMPUTER Function
-                                int Total_Free_Gift = (protab1.getPSale41() + protab1.getPFree41());
-                                if (Total_Free_Gift == 0) {
-                                    Total_Free_Gift = 1;
-                                }
-                                int Item_Free = Total_Qty / Total_Free_Gift;
-                                if (Item_Free <= 0) {
-                                    Item_Free = 1;
-                                }
-                                int Total_Rate = Total_Free_Gift * Item_Free;
-                                if (Total_Qty >= Total_Rate) {
-                                    double Pr_Quan;
-
-                                    //คำนวณหาถัวเฉลี่ย
-                                    BigDecimal a100 = new BigDecimal(100);
-                                    BigDecimal aPro = new BigDecimal(Total_Free_Gift);
-
-                                    BigDecimal R_PrDisc = a100.divide(aPro, 6, 6);//ทศนิยม 6 ตำแหน่ง
-                                    double R_PrDisc_Total = R_PrDisc.doubleValue();
-
-                                    // Get data from database again
-                                    sqlCheck = "select * from balance "
-                                            + "where R_PrCode='" + protab1.getProCode() + "' "
-                                            + "and R_Table='" + balance.getR_Table() + "' "
-                                            + "and R_QuanCanDisc>'0' "
-                                            + "and R_Void <> 'V' "
-                                            + "order by R_PluCode";
-                                    try (Statement stmt2 = mysqlConnect.getConnection().createStatement()) {
-                                        rs = stmt2.executeQuery(sqlCheck);
-                                        
-                                        int Customer_Buy_Quantity = 0;
-                                        while (rs.next()) {
-                                            double QuanCanDisc = rs.getInt("R_Quan");
-                                            double Temp_QuanCanDisc = QuanCanDisc;
-                                            Customer_Buy_Quantity += QuanCanDisc;
-                                            
-                                            if (Customer_Buy_Quantity > Total_Rate) {
-                                                Pr_Quan = (QuanCanDisc - (Customer_Buy_Quantity - Total_Rate));
-                                                QuanCanDisc = QuanCanDisc - Pr_Quan;
-                                            } else {
-                                                Pr_Quan = QuanCanDisc;
-                                                QuanCanDisc = 0;
-                                            }
-                                            
-                                            R_PrAmt = (Min_Price / Total_Free_Gift) * Pr_Quan;
-                                            if (R_PrAmt <= 0) {
-                                                R_PrDisc_Total = 0;
-                                                R_PrAmt = 0;
-                                                Pr_Quan = 0;
-                                                QuanCanDisc = Temp_QuanCanDisc;
-                                            }
-                                            
-                                            ProDiscAmt = Min_Price;
-                                            sqlUpdatePro = "update balance set "
-                                                    + "R_PrDisc='" + R_PrDisc_Total + "',"
-                                                    + "R_PrQuan='" + Pr_Quan + "',"
-                                                    + "R_PrBath='0',"
-                                                    + "R_PrChkType='" + protab1.getPType() + "',"
-                                                    + "R_QuanCanDisc='" + QuanCanDisc + "',"
-                                                    + "R_PrAmt='" + R_PrAmt + "' "
-                                                    + "where R_Table='" + rs.getString("R_Table") + "' "
-                                                    + "and R_PluCode='" + rs.getString("R_PluCode") + "' "
-                                                    + "and R_Index='" + rs.getString("R_Index") + "' "
-                                                    + "and R_Void <> 'V' "
-                                                    + "and R_PrType='-P' ";
-                                            try (Statement stmt3 = mysqlConnect.getConnection().createStatement()) {
-                                                stmt3.executeUpdate(sqlUpdatePro);
-                                            }
-                                        }
-                                        sql = "select * from balance "
-                                                + "where R_Table='" + table + "' "
-                                                + "and R_PrCode='" + protab1.getProCode() + "' "
-                                                + "and R_Void <> 'V' ";
-                                        try (Statement stmt4 = mysqlConnect.getConnection().createStatement(); ResultSet rss = stmt4.executeQuery(sql)) {
-                                            clearTPromotion4(table);
-                                            while (rss.next()) {
-                                                TPromotion4 bean = new TPromotion4();
-                                                bean.setR_Index(rss.getString("R_Index"));
-                                                bean.setTCode(table);
-                                                bean.setPCode(rss.getString("R_PluCode"));
-                                                bean.setProCode(protab1.getProCode());
-                                                bean.setPQuan(rss.getDouble("R_PrQuan"));
-                                                bean.setPPrice(rss.getDouble("R_Price"));
-                                                bean.setMacNo(balance.getMacno());
-                                                
-                                                saveTPromotion4(bean);
-                                            }
-                                        }
-                                        rs.close();
-                                    }
-                                }
-                                break;
-                            } //END TYPE 4
                             case Promotion.PROMOTION_TYPE_5: {
                                 // GET FROM Database
                                 String sqlCheck = "select sum(R_Quan) R_Quan, sum(R_Total) R_Total "
@@ -990,6 +759,117 @@ public class PromotionControl {
             AppLogUtil.log(PromotionControl.class, "error", e);
         } finally {
             mysqlConnect.closeConnection(this.getClass());
+        }
+    }
+
+    /**
+     * Type 3: every PSum1 items with the same price, any product code, get
+     * PDiscFree1 baht off; no limit per bill.
+     *
+     * Type 4: any PSale41 items, any product code and price, make the PFree41
+     * cheapest of them free; only once per bill.
+     */
+    private void applyMixPromotion(String table, ProtabBean protab, String macNo) throws SQLException {
+        String proCode = protab.getProCode();
+        String type = protab.getPType();
+
+        // mark the items that join and clear the previous result
+        mysqlConnect.executeUpdate("update balance b, product p, protab t set "
+                + "b.R_PrType='-P', b.R_PrCode=t.ProCode, b.R_PrChkType='', "
+                + "b.R_PrQuan=0, b.R_PrDisc=0, b.R_PrBath=0, b.R_PrAmt=0, b.R_QuanCanDisc=b.R_Quan "
+                + "where b.R_Table='" + table + "' and b.R_PluCode=p.PCode "
+                + "and p.PPromotion1=t.ProCode and t.ProCode='" + proCode + "' "
+                + "and instr(t.PTS1, b.R_ETD)>0 "
+                + "and b.R_Discount='Y' and b.R_PrType in ('','-P') and b.R_Void<>'V'");
+
+        List<String> indexes = new ArrayList<>();
+        List<String> codes = new ArrayList<>();
+        List<Double> quans = new ArrayList<>();
+        List<Double> prices = new ArrayList<>();
+        String sql = "select R_Index,R_PluCode,R_Quan,R_Price from balance "
+                + "where R_Table='" + table + "' and R_PrType='-P' and R_PrCode='" + proCode + "' "
+                + "and R_Void<>'V' order by R_Price,R_Index";
+        try (Statement stmt = mysqlConnect.getConnection().createStatement(); ResultSet rs = stmt.executeQuery(sql)) {
+            while (rs.next()) {
+                indexes.add(rs.getString("R_Index"));
+                codes.add(rs.getString("R_PluCode"));
+                quans.add(rs.getDouble("R_Quan"));
+                prices.add(rs.getDouble("R_Price"));
+            }
+        }
+
+        boolean samePrice = Promotion.PROMOTION_TYPE_3.equals(type);
+        double[] usedQuan = new double[indexes.size()];
+        double[] amount = new double[indexes.size()];
+
+        if (samePrice) {
+            int need = Math.max(protab.getPSum1(), 1);
+            int start = 0;
+            while (start < indexes.size()) {
+                // rows are sorted by price: [start, end) is one price
+                int end = start;
+                double total = 0;
+                while (end < indexes.size() && prices.get(end).equals(prices.get(start))) {
+                    total += quans.get(end++);
+                }
+                double joined = Math.floor(total / need) * need;
+                double unitDisc = Math.min(protab.getPDiscFree1() / need, prices.get(start));
+                double done = 0;
+                for (int i = start; i < end; i++) {
+                    usedQuan[i] = Math.min(quans.get(i), joined - done);
+                    // round the running total so the rows add up exactly
+                    amount[i] = (Math.round(unitDisc * (done + usedQuan[i]) * 100)
+                            - Math.round(unitDisc * done * 100)) / 100.0;
+                    done += usedQuan[i];
+                }
+                start = end;
+            }
+        } else {
+            double total = 0;
+            for (double q : quans) {
+                total += q;
+            }
+            int need = protab.getPSale41();
+            double free = need > 0 && total >= need ? protab.getPFree41() : 0;
+            for (int i = 0; i < indexes.size(); i++) {
+                usedQuan[i] = Math.min(quans.get(i), free);
+                amount[i] = prices.get(i) * usedQuan[i];
+                free -= usedQuan[i];
+            }
+        }
+
+        for (int i = 0; i < indexes.size(); i++) {
+            if (usedQuan[i] > 0) {
+                mysqlConnect.executeUpdate("update balance set "
+                        + "R_PrChkType='" + type + "', "
+                        + "R_PrQuan='" + usedQuan[i] + "', "
+                        + "R_PrDisc='" + (amount[i] * 100 / (prices.get(i) * quans.get(i))) + "', "
+                        + "R_PrAmt='" + amount[i] + "', "
+                        + "R_QuanCanDisc='" + (quans.get(i) - usedQuan[i]) + "' "
+                        + "where R_Table='" + table + "' and R_Index='" + indexes.get(i) + "'");
+            }
+
+            if (samePrice && usedQuan[i] > 0) {
+                TPromotion3 bean = new TPromotion3();
+                bean.setR_Index(indexes.get(i));
+                bean.setTCode(table);
+                bean.setPCode(codes.get(i));
+                bean.setProCode(proCode);
+                bean.setPQuan(usedQuan[i]);
+                bean.setPPrice(prices.get(i));
+                bean.setMacNo(macNo);
+                saveTPromotion3(bean);
+            } else if (!samePrice) {
+                TPromotion4 bean = new TPromotion4();
+                bean.setR_Index(indexes.get(i));
+                bean.setTCode(table);
+                bean.setPCode(codes.get(i));
+                bean.setProCode(proCode);
+                bean.setPQuan(usedQuan[i]);
+                bean.setPPrice(prices.get(i));
+                bean.setMacNo(macNo);
+                saveTPromotion4(bean);
+            }
         }
     }
 
