@@ -1249,7 +1249,7 @@ public class BalanceControl {
                     + "where R_Table='" + table + "' "
                     + "and R_Discount='Y' "
                     + "and R_Void <> 'V' "
-                    + "group by R_PRType"
+                    + "group by R_PluCode"
                     + ") g on b.R_Index=g.min_index "
                     + "order by b.R_PluCode,b.R_Index";
             ResultSet rs = mysqlConnect.executeQuery(sql);

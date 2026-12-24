@@ -34,6 +34,8 @@ public class PromotionControl {
     }
 
     public void saveTempPromotion(TempPromotion bean) {
+        // own connection: these run while updatePromotion() is still using the shared one
+        MySQLConnect mysqlConnect = new MySQLConnect();
         mysqlConnect.open(this.getClass());
         try {
             String sql = "insert into temppromotion (TableNo,PrCode,PrType,PCode,PQty,PrTotalAmt,PrAmt) "
@@ -341,11 +343,18 @@ public class PromotionControl {
                                 }
                                 break;
                             case Promotion.PROMOTION_TYPE_2: {
+                                // newly ordered items have an empty R_PrType: mark them as joining the promotion
+                                mysqlConnect.executeUpdate("update balance set R_PrType='-P' "
+                                        + "where R_Table='" + balance.getR_Table() + "' "
+                                        + "and R_PluCode='" + balance.getR_PluCode() + "' "
+                                        + "and R_PrType='' and R_Discount='Y' and R_Void <> 'V'");
+
                                 // GET FROM Database
                                 String sqlCheck = "select sum(R_Quan) R_Quan "
                                         + "from balance "
                                         + "where R_PluCode='" + balance.getR_PluCode() + "' "
                                         + "and R_Table='" + balance.getR_Table() + "' "
+                                        + "and R_PrType='-P' "
                                         + "and R_Void <> 'V' ";
                                 ResultSet rs;
                                 double Total_Qty;
@@ -358,12 +367,10 @@ public class PromotionControl {
                                 }
                                 // COMPUTER Function
                                 int Total_Pro_Free = (protab1.getPSale1() + protab1.getPFree1());
-                                double Item_Free = Total_Qty / Total_Pro_Free;
-                                if (Item_Free <= 0) {
-                                    Item_Free = 1;
-                                }
-                                double Total_Rate = Total_Pro_Free * Item_Free;
-                                if (Total_Qty >= Total_Rate) {
+                                // complete sets only, e.g. buy 2 get 1: 4 items = 1 set
+                                int sets = Total_Pro_Free > 0 ? (int) (Total_Qty / Total_Pro_Free) : 0;
+                                double Total_Rate = sets * Total_Pro_Free;
+                                if (Total_Pro_Free > 0) {
                                     double Pr_Quan;
 
                                     //คำนวณหาถัวเฉลี่ย
@@ -377,6 +384,7 @@ public class PromotionControl {
                                     sqlCheck = "select * from balance "
                                             + "where R_PluCode='" + balance.getR_PluCode() + "' "
                                             + "and R_Table='" + balance.getR_Table() + "' "
+                                            + "and R_PrType='-P' "
                                             + "and R_Void <> 'V' "
                                             + "order by R_Index";
                                     try (Statement stmt2 = mysqlConnect.getConnection().createStatement()) {
@@ -397,7 +405,11 @@ public class PromotionControl {
                                                 QuanCanDisc = 0;
                                             }
                                             
-                                            R_PrAmt = (balance.getR_Price() / Total_Pro_Free) * Pr_Quan;
+                                            // round the running total so that the rows add up to exactly the free items
+                                            double unitDisc = balance.getR_Price() * protab1.getPFree1() / Total_Pro_Free;
+                                            double usedBefore = Math.min(Customer_Buy_Quantity - Temp_QuanCanDisc, Total_Rate);
+                                            double usedAfter = Math.min(Customer_Buy_Quantity, Total_Rate);
+                                            R_PrAmt = (Math.round(unitDisc * usedAfter * 100) - Math.round(unitDisc * usedBefore * 100)) / 100.0;
                                             if (R_PrAmt <= 0) {
                                                 R_PrDisc_Total = 0;
                                                 R_PrAmt = 0;
@@ -412,6 +424,7 @@ public class PromotionControl {
                                                     + "R_PrDisc='" + R_PrDisc_Total + "',"
                                                     + "R_PrQuan='" + Pr_Quan + "',"
                                                     + "R_PrBath='0',"
+                                                    + "R_PrCode='" + protab1.getProCode() + "',"
                                                     + "R_PrChkType='" + protab1.getPType() + "',"
                                                     + "R_QuanCanDisc='" + QuanCanDisc + "',"
                                                     + "R_PrAmt='" + R_PrAmt + "' "
@@ -844,6 +857,8 @@ public class PromotionControl {
     }
 
     public void saveTPromotion(TPromotionBean bean) {
+        // own connection: these run while updatePromotion() is still using the shared one
+        MySQLConnect mysqlConnect = new MySQLConnect();
         mysqlConnect.open(this.getClass());
         String sqlGetProtype = "";
         try {
@@ -875,6 +890,8 @@ public class PromotionControl {
     }
 
     public void saveTPromotion2(TPromotion2 bean) {
+        // own connection: these run while updatePromotion() is still using the shared one
+        MySQLConnect mysqlConnect = new MySQLConnect();
         mysqlConnect.open(this.getClass());
         try {
             String sql = "insert into tpromotion2 "
@@ -892,6 +909,8 @@ public class PromotionControl {
     }
 
     public void clearTPromotion2(String table) {
+        // own connection: these run while updatePromotion() is still using the shared one
+        MySQLConnect mysqlConnect = new MySQLConnect();
         mysqlConnect.open(this.getClass());
         try {
             try (Statement stmt = mysqlConnect.getConnection().createStatement()) {
@@ -905,6 +924,8 @@ public class PromotionControl {
     }
 
     public void saveTPromotion3(TPromotion3 bean) {
+        // own connection: these run while updatePromotion() is still using the shared one
+        MySQLConnect mysqlConnect = new MySQLConnect();
         mysqlConnect.open(this.getClass());
         try {
             String sql = "insert into tpromotion3 "
@@ -922,6 +943,8 @@ public class PromotionControl {
     }
 
     public void clearTPromotion3(String table) {
+        // own connection: these run while updatePromotion() is still using the shared one
+        MySQLConnect mysqlConnect = new MySQLConnect();
         mysqlConnect.open(this.getClass());
         try {
             String sql = "delete from tpromotion3 where TCode='" + table + "'";
@@ -936,6 +959,8 @@ public class PromotionControl {
     }
 
     public void saveTPromotion4(TPromotion4 bean) {
+        // own connection: these run while updatePromotion() is still using the shared one
+        MySQLConnect mysqlConnect = new MySQLConnect();
         mysqlConnect.open(this.getClass());
         try {
             String sql = "insert into tpromotion4 "
@@ -953,6 +978,8 @@ public class PromotionControl {
     }
 
     public void clearTPromotion4(String table) {
+        // own connection: these run while updatePromotion() is still using the shared one
+        MySQLConnect mysqlConnect = new MySQLConnect();
         mysqlConnect.open(this.getClass());
         try {
             String sql = "delete from tpromotion4 where TCode='" + table + "'";
@@ -973,6 +1000,8 @@ public class PromotionControl {
     }
 
     public void saveTPromotion5(TPromotion5 bean) {
+        // own connection: these run while updatePromotion() is still using the shared one
+        MySQLConnect mysqlConnect = new MySQLConnect();
         mysqlConnect.open(this.getClass());
         try {
             String sql = "insert into tpromotion5 (TCode,PCode,ProCode,PQuan,PPrice,MacNo) "
